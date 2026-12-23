@@ -35,6 +35,7 @@ Use `link()` from `src/site.ts` for links inside the site, because GitHub Pages 
 
 | Path | Contents |
 | --- | --- |
+| `src/lib/gpu-stage.ts` | The 3D base every demo shares: renderer, camera and frame loop |
 | `src/demos/monge/geometry.ts` | The maths, with no drawing code |
 | `src/demos/monge/main.ts` | Steps, dragging, sliders and keyboard |
 | `src/demos/monge/stage2d.ts`, `stage3d.ts` | The flat and 3D views |

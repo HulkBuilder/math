@@ -8,19 +8,29 @@ Run `npm run check`, `npm test` and `npm run proof`. Look at the page on a phone
 
 ## Design skills: who decides what
 
-Two sets of design skills are installed. Each decision has one owner.
+Three design skills are installed. Each decision has one owner.
 
 | Decision | Owner |
 | --- | --- |
 | Look: colour, type, layout, imagery, page structure, copy, `DESIGN.md` | Impeccable |
 | Movement and touch: whether something moves, easing, duration, order, interruption, dragging, press feedback, layout shift, phone behaviour | Emil Kowalski's skills |
+| Last check before a push: does anything look or read machine-made? | Kill AI Slop |
 
 - For motion, use `animate`, `choreograph` or `gestures`, not `/impeccable animate`, `delight` or `overdrive`. Finish with `review-animations`.
 - Emil's skills do not change colours, type or layout. Impeccable does not change easing or timing.
+- Kill AI Slop only finds and removes. It does not pick a new look. Run `node .claude/skills/kill-ai-slop/scripts/scan.mjs src`, read every hit, and keep the ones that do a job (the slider fill, the selection ring, line gradients that show which circles a line belongs to).
 - `DESIGN.md` is the shared record. If the two disagree, `DESIGN.md` wins, and after that the owner in the table.
 - The geometry wins over both. Nothing decorative may make a tangent, a dot or a line look wrong.
 
 Not installed from Emil's repo, on purpose: `apple-design`, `prototype`, `ui-research` and `learn-taste`, because they also set the look or write `DESIGN.md`, and the Swift, Expo, Sonner and React library skills, because this project does not use them.
+
+## 3D
+
+- Every 3D view builds on `src/lib/gpu-stage.ts`: Three.js with WebGPU, falling back to WebGL 2. Do not start a second renderer.
+- Write custom materials and GPU effects in TSL, so one version runs on both.
+- Add another tool only when a demo needs it: Rapier for physics, Manifold for cutting solids apart. Load it lazily.
+- Draw only when something changed, so phones stay cool.
+- Check 3D on WebGL 2 and on a real WebGPU device.
 
 ## No generic AI look or copy
 

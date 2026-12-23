@@ -13,7 +13,7 @@
     "check": "npm run check:ts && npm run check:astro",
     "check:ts": "astro sync && tsc --noEmit",
     "check:astro": "npx --yes -p @astrojs/check@0.9.12 -p typescript@6.0.3 astro-check",
-    "test": "vitest run",
+    "test": "vitest run --dir tests",
     "proof": "uv run --project python monge-proof && uv run --project python pytest python -q",
     "fixtures": "uv run --project python monge-fixtures"
   },

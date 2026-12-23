@@ -1,15 +1,11 @@
 /**
  * The same three circles with a dimension added. Each circle wears a cone as
  * tall as its radius. The flat sheet through the three tips meets the floor in
- * Monge's line. Loaded only when someone asks for it.
- *
- * Everything runs on the visitor's own graphics chip. WebGPURenderer uses WebGPU
- * where the browser has it (Direct3D or Vulkan on NVIDIA and AMD, Metal on Mac,
- * iPhone and iPad) and switches to WebGL 2 by itself where it does not.
+ * Monge's line. Loaded only when someone asks for it. The renderer and camera
+ * come from GpuStage, which all demos share.
  */
 import * as THREE from 'three/webgpu';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { tween } from '../../lib/tween';
+import { css, GpuStage } from '../../lib/gpu-stage';
 import { CIRCLE_IDS, type Circles, distance, mapOf, type Monge, PAIR_IDS, type Vec } from './geometry';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -18,9 +14,6 @@ const FAR = 26;
 
 /** Grid x stays x, grid y comes towards you, and height is up. */
 const place = (p: Vec, height = 0): THREE.Vector3 => new THREE.Vector3(p.x, height, p.y);
-
-const css = (name: string): THREE.Color =>
-  new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
 
 function letterSprite(letter: string): THREE.Sprite {
   const canvas = document.createElement('canvas');
@@ -39,12 +32,7 @@ function letterSprite(letter: string): THREE.Sprite {
 }
 
 export class Stage3D {
-  readonly #host: HTMLElement;
-  readonly #renderer: THREE.WebGPURenderer;
-  readonly #scene = new THREE.Scene();
-  readonly #fog = new THREE.Fog(0);
-  readonly #camera = new THREE.PerspectiveCamera(38, 1, 0.1, 600);
-  readonly #controls: OrbitControls;
+  readonly #gpu: GpuStage;
   readonly #hats;
   readonly #dots;
   readonly #tangents: THREE.Mesh[];
@@ -52,52 +40,40 @@ export class Stage3D {
   readonly #gold: THREE.Mesh;
   readonly #sheet: THREE.Mesh<THREE.BufferGeometry>;
   readonly #sheetEdges: THREE.Mesh[];
-  readonly #focus = new THREE.Sphere(new THREE.Vector3(), 10);
   #shown: { circles: Circles; monge: Monge } | null = null;
   #rise = 1;
-  #frame = 0;
-  #visible = false;
-  #settled = true;
-  #leaning = false;
 
   /** Rejects when the device can offer neither WebGPU nor WebGL 2. */
   static async create(host: HTMLElement): Promise<Stage3D> {
-    const renderer = new THREE.WebGPURenderer({ antialias: true, powerPreference: 'high-performance' });
-    await renderer.init();
-    return new Stage3D(host, renderer);
+    return new Stage3D(await GpuStage.create(host, css('--blueprint')));
   }
 
-  /** Which graphics interface the browser ended up using. */
-  get engine(): 'WebGPU' | 'WebGL 2' {
-    return this.#renderer.backend instanceof THREE.WebGPUBackend ? 'WebGPU' : 'WebGL 2';
+  get engine(): GpuStage['engine'] {
+    return this.#gpu.engine;
   }
 
-  private constructor(host: HTMLElement, renderer: THREE.WebGPURenderer) {
-    this.#host = host;
-    this.#renderer = renderer;
-    this.#renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    host.append(this.#renderer.domElement);
+  set onLost(run: () => void) {
+    this.#gpu.onLost = run;
+  }
 
-    const blueprint = css('--blueprint');
+  private constructor(gpu: GpuStage) {
+    this.#gpu = gpu;
+    const { scene } = gpu;
     const gold = css('--gold');
-    this.#scene.background = blueprint;
-    this.#scene.add(new THREE.HemisphereLight(0xffffff, 0x9db4e8, 2.1));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x9db4e8, 2.1));
     const sun = new THREE.DirectionalLight(0xffffff, 1.7);
     sun.position.set(-6, 14, 8);
-    this.#scene.add(sun);
+    scene.add(sun);
 
-    // Fog in the background colour lets the floor fade out instead of flickering far away.
-    this.#scene.fog = this.#fog;
-    this.#fog.color = blueprint;
     const gridColour = new THREE.Color('#335eac'); // the flat grid: white at 13% over the blueprint blue
-    this.#scene.add(new THREE.GridHelper(120, 120, gridColour, gridColour));
+    scene.add(new THREE.GridHelper(120, 120, gridColour, gridColour));
 
     const cone = new THREE.ConeGeometry(1, 1, 72);
     cone.translate(0, 0.5, 0);
     this.#hats = mapOf(CIRCLE_IDS, (id) => {
       const hat = new THREE.Mesh(cone, new THREE.MeshLambertMaterial({ color: css(`--circle-${id.toLowerCase()}`) }));
       const letter = letterSprite(id);
-      this.#scene.add(hat, letter);
+      scene.add(hat, letter);
       return { hat, letter };
     });
 
@@ -105,7 +81,7 @@ export class Stage3D {
     const rods = (count: number, material: THREE.Material) =>
       Array.from({ length: count }, () => {
         const mesh = new THREE.Mesh(rod, material);
-        this.#scene.add(mesh);
+        scene.add(mesh);
         return mesh;
       });
     this.#tangents = rods(6, new THREE.MeshBasicMaterial({ color: 0xb9cdf7 }));
@@ -116,7 +92,7 @@ export class Stage3D {
     const ballMaterial = new THREE.MeshBasicMaterial({ color: gold });
     this.#dots = PAIR_IDS.map((id) => {
       const mesh = new THREE.Mesh(ball, ballMaterial);
-      this.#scene.add(mesh);
+      scene.add(mesh);
       return { id, mesh };
     });
 
@@ -129,74 +105,36 @@ export class Stage3D {
     );
     // Corners move every frame, so a cached bounding sphere would hide the sheet by mistake.
     this.#sheet.frustumCulled = false;
-    this.#scene.add(this.#sheet);
+    scene.add(this.#sheet);
     this.#sheetEdges = rods(4, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
-
-    this.#controls = new OrbitControls(this.#camera, this.#renderer.domElement);
-    this.#controls.enableZoom = false;
-    this.#controls.enablePan = false;
-    this.#controls.maxPolarAngle = Math.PI / 2 - 0.05;
-    this.#controls.addEventListener('change', () => this.#requestFrame());
-    this.#controls.addEventListener('start', () => (this.#leaning = false));
-    // Sideways drags turn the model; up-and-down swipes still scroll the page.
-    this.#renderer.domElement.style.touchAction = 'pan-y';
   }
 
   /** Start from the flat view, straight above, then lean over as the hats rise. */
   async show(): Promise<void> {
-    this.#visible = true;
-    this.resize();
-    this.#aim(true);
-    this.#leaning = true;
-    await tween(1500, (t) => {
+    this.#gpu.show();
+    await this.#gpu.leanIn((t) => {
       this.#rise = Math.max(0.001, t);
-      if (this.#leaning) {
-        const { target } = this.#controls;
-        const away = this.#camera.position.distanceTo(target);
-        const lean = THREE.MathUtils.lerp(0.001, 1.08, t);
-        const turn = THREE.MathUtils.lerp(0, -0.42, t);
-        this.#camera.position.copy(target).add(new THREE.Vector3().setFromSphericalCoords(away, lean, turn));
-        this.#controls.update();
-      }
       this.#rebuild();
-    }).done;
-    this.#leaning = false;
+    });
   }
 
   hide(): void {
-    this.#visible = false;
+    this.#gpu.hide();
   }
 
   resize(): void {
-    const { clientWidth: width, clientHeight: height } = this.#host;
-    if (!this.#visible || !width || !height) return;
-    this.#renderer.setSize(width, height);
-    this.#camera.aspect = width / height;
-    this.#camera.updateProjectionMatrix();
-    this.#aim(true);
-    this.#requestFrame();
+    this.#gpu.resize();
   }
 
   update(circles: Circles, monge: Monge): void {
     this.#shown = { circles, monge };
-    if (!this.#visible) return;
-    this.#rebuild();
-    this.#aim(false);
+    this.#gpu.frame(this.#bounds());
+    if (this.#gpu.visible) this.#rebuild();
   }
 
-  #requestFrame(): void {
-    if (this.#frame || !this.#visible) return;
-    this.#frame = requestAnimationFrame(() => {
-      this.#frame = 0;
-      if (!this.#settled) this.#aim(false);
-      this.#renderer.render(this.#scene, this.#camera);
-    });
-  }
-
-  /** Keep the whole scene in frame without changing the angle the viewer chose. */
-  #aim(jump: boolean): void {
-    if (!this.#shown) return;
-    const { circles, monge } = this.#shown;
+  /** The part worth looking at: the hats, and every dot that is not far away. */
+  #bounds(): THREE.Sphere {
+    const { circles, monge } = this.#shown!;
     const middle = { x: (circles.A.x + circles.B.x + circles.C.x) / 3, y: (circles.A.y + circles.B.y + circles.C.y) / 3 };
     const box = new THREE.Box3();
     for (const id of CIRCLE_IDS) {
@@ -208,24 +146,7 @@ export class Stage3D {
       const { point } = monge.wraps[id];
       if (point && distance(point, middle) < FAR) box.expandByPoint(place(point));
     }
-    const wanted = box.getBoundingSphere(new THREE.Sphere());
-    const ease = jump ? 1 : 0.25;
-    this.#focus.center.lerp(wanted.center, ease);
-    this.#focus.radius += (wanted.radius - this.#focus.radius) * ease;
-    this.#settled =
-      this.#focus.center.distanceTo(wanted.center) < 0.01 && Math.abs(this.#focus.radius - wanted.radius) < 0.01;
-
-    const half = THREE.MathUtils.degToRad(this.#camera.fov / 2);
-    const narrow = Math.min(half, Math.atan(Math.tan(half) * this.#camera.aspect));
-    const away = (this.#focus.radius * 0.94) / Math.sin(narrow);
-    const offset = this.#camera.position.clone().sub(this.#controls.target);
-    if (offset.lengthSq() < 1e-6) offset.set(0, 1, 0.001);
-    this.#fog.near = away + this.#focus.radius * 0.8;
-    this.#fog.far = away + this.#focus.radius * 3;
-    this.#controls.target.copy(this.#focus.center);
-    this.#camera.position.copy(this.#focus.center).add(offset.setLength(away));
-    this.#controls.update();
-    this.#requestFrame();
+    return box.getBoundingSphere(new THREE.Sphere());
   }
 
   #rebuild(): void {
@@ -264,7 +185,7 @@ export class Stage3D {
     });
 
     this.#layLine(circles, monge);
-    this.#requestFrame();
+    this.#gpu.draw();
   }
 
   #layLine(circles: Circles, monge: Monge): void {

@@ -354,6 +354,11 @@ export function startMonge(root: HTMLElement): void {
           const { Stage3D } = await import('./stage3d');
           stage3d = await Stage3D.create(solid);
           engine.textContent = `Drawn on your device with ${stage3d.engine}`;
+          // Go back to the drawing. Pressing 3D again starts afresh.
+          stage3d.onLost = () => {
+            stage3d = null;
+            void setView('flat');
+          };
         } catch (error) {
           console.error(error);
           write(title, 'The 3D view could not start');

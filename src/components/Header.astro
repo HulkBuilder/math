@@ -26,7 +26,7 @@ const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
               </a>
             ) : (
               <span>
-                {name} <small>soon</small>
+                {name} (coming next)
               </span>
             )}
           </li>
@@ -97,12 +97,6 @@ const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
   li span {
     color: #b9cdf7;
   }
-  small {
-    padding: 0.1rem 0.5rem;
-    border-radius: 1rem;
-    background: rgb(255 255 255 / 0.14);
-    font-size: 0.8rem;
-  }
   .menu {
     display: none;
     min-block-size: 2.75rem;
@@ -139,7 +133,7 @@ const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
       border-radius: 0.9rem;
       background: var(--blueprint-deep);
       color: #fff;
-      box-shadow: 0 0.6rem 2rem rgb(4 14 40 / 0.45);
+      box-shadow: 0 0.15rem 0.4rem rgb(4 14 40 / 0.4);
     }
     ul {
       flex-direction: column;
