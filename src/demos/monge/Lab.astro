@@ -1,0 +1,192 @@
+---
+import { CIRCLE_IDS, PAIR_IDS, PAIR_MEMBERS } from './geometry';
+import { MAX_RADIUS, MIN_RADIUS, RADIUS_STEP } from './scenes';
+import '../../styles/lab.css';
+import '../../styles/stage.css';
+import './monge.css';
+import Looks from '../../components/Looks.astro';
+---
+
+<section class="lab" id="lab" data-monge data-step="draw">
+  <div class="intro" data-panel>
+    <h1>Monge’s theorem</h1>
+    <p>Three circles, three dots, one straight line.</p>
+  </div>
+
+  <div class="stage" data-stage role="group" aria-label="The drawing. Each circle can be moved.">
+    <div class="tools" data-over-stage>
+      <Looks />
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" class="button" data-action="zoom-out" aria-label="Zoom out">
+          −
+        </button>
+        <button type="button" class="button" data-action="zoom-in" aria-label="Zoom in">
+          +
+        </button>
+        <button type="button" class="button" data-action="fit" aria-label="Fit everything in view">
+          Fit
+        </button>
+      </div>
+    </div>
+    <p class="engine" data-gpu></p>
+  </div>
+
+  <div class="panel" data-panel>
+    <div class="prompt" aria-live="polite">
+      <h2 data-prompt-title>Draw circle A</h2>
+      <p data-prompt-body>Press and drag to draw it, or just tap the dashed circle.</p>
+    </div>
+
+    <div class="slots">
+      {CIRCLE_IDS.map((id) => (
+        <div class="slot" data-slot={id} data-empty="true" style={`--c: var(--circle-${id.toLowerCase()})`}>
+          <button type="button" class="pick" data-pick aria-label={`Select circle ${id}`}>
+            {id}
+          </button>
+          <div class="slider">
+            <label for={`radius-${id}`}>Circle {id}</label>
+            <output for={`radius-${id}`} />
+            <input id={`radius-${id}`} type="range" min={MIN_RADIUS} max={MAX_RADIUS} step={RADIUS_STEP} value="2" />
+          </div>
+          <button type="button" class="button place" data-place>
+            Place circle {id}
+          </button>
+        </div>
+      ))}
+    </div>
+
+    <div class="wraps" role="group" aria-label="Wrap a pair of circles">
+      {PAIR_IDS.map((id) => (
+        <button type="button" class="button" data-wrap={id}>
+          {PAIR_MEMBERS[id].join(' + ')}
+        </button>
+      ))}
+    </div>
+
+    <p class="gap">
+      <span>Third dot is off the line by</span>
+      <strong data-gap>0.00000 squares</strong>
+    </p>
+
+    <div class="actions">
+      <button type="button" class="button answer" data-action="line" data-for="line">
+        Draw the line
+      </button>
+      <button type="button" class="button sheet" data-action="sheet" data-for="play" aria-pressed="false">
+        Lay a sheet on the tips
+      </button>
+      <button type="button" class="button" data-action="random" data-for="draw play">
+        Random circles
+      </button>
+      <button type="button" class="button" data-action="finish" data-for="draw wrap line">
+        Skip to the end
+      </button>
+      <button type="button" class="button" data-action="reset" data-for="wrap line play">
+        Start over
+      </button>
+    </div>
+
+    <p class="jump">
+      <a href="#why">Why it works</a> <a href="#about">Who was Monge?</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { startMonge } from './main';
+
+  const lab = document.querySelector<HTMLElement>('[data-monge]');
+  if (lab) startMonge(lab);
+</script>
+
+<style>
+  .zoom {
+    display: flex;
+  }
+  .zoom .button {
+    min-inline-size: var(--touch);
+    padding-inline: var(--space-2);
+  }
+  .zoom [data-action^='zoom'] {
+    font-size: 1.5rem;
+  }
+  /* Two fingers do this on a phone. Fit stays, to find the way back. */
+  @media (max-width: 39.99rem) {
+    .zoom [data-action^='zoom'] {
+      display: none;
+    }
+  }
+
+  .slots {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .slot {
+    display: grid;
+    grid-template-columns: var(--touch) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 3.6rem;
+  }
+  .pick {
+    inline-size: var(--touch);
+    block-size: var(--touch);
+    padding: 0;
+    border: 0.14rem solid var(--ink);
+    border-radius: 50%;
+    background: var(--c);
+    color: var(--ink);
+    font: 400 1.1rem/1 var(--font-heading);
+  }
+  .slot[data-selected='true'] .pick {
+    box-shadow:
+      0 0 0 0.19rem var(--ground),
+      0 0 0 0.38rem var(--ink);
+  }
+  .slot[data-empty='true'] .pick {
+    background: none;
+    border-style: dashed;
+    pointer-events: none;
+  }
+  .slot[data-empty='true'] .slider,
+  .slot[data-empty='false'] .place {
+    display: none;
+  }
+  .place {
+    justify-self: start;
+  }
+  .wraps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .wraps .button {
+    flex: 1;
+  }
+  .lab:not([data-step='wrap']) .wraps,
+  .lab:not([data-step='play']) .gap,
+  .lab[data-step='draw'] .actions > :not([data-for~='draw']),
+  .lab[data-step='wrap'] .actions > :not([data-for~='wrap']),
+  .lab[data-step='line'] .actions > :not([data-for~='line']),
+  .lab[data-step='play'] .actions > :not([data-for~='play']) {
+    display: none;
+  }
+  /* Only the pop-up book has tips to lay a sheet on. */
+  :global(:root:not([data-look='popup'])) .sheet {
+    display: none;
+  }
+
+  /* Tall tablets: the three sliders sit side by side under the drawing. */
+  @media (min-width: 40rem) and (orientation: portrait) {
+    .slots {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+  }
+  /* Phones: once there is something to play with, the sliders come first. */
+  @media (max-width: 39.99rem), (orientation: landscape) and (max-height: 30rem) {
+    [data-step='play'] .slots {
+      order: -1;
+    }
+  }
+</style>

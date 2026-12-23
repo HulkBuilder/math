@@ -6,6 +6,6 @@
     "noUnusedParameters": true,
     "types": ["astro/client", "node"]
   },
-  "include": [".astro/types.d.ts", "src", "tests", "*.config.ts"],
+  "include": [".astro/types.d.ts", "src", "*.config.ts"],
   "exclude": ["dist"]
 }

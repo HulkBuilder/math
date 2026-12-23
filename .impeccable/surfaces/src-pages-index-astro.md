@@ -2,7 +2,7 @@
 version: 1
 slug: "src-pages-index-astro"
 primary_target: "src/pages/index.astro"
-related_targets: ["src/pages/monge.astro"]
+related_targets: ["src/demos/monge/Page.astro"]
 ---
 
 # Home page and Monge demo

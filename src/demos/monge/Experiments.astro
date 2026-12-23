@@ -1,0 +1,80 @@
+---
+import { scene, type SceneName } from './scenes';
+import Figure from './Figure.astro';
+
+const experiments: { name: SceneName; title: string; question: string; label: string }[] = [
+  {
+    name: 'one-spot',
+    title: 'Stack them like ice cream',
+    question: 'Put three circles in a row, each one bigger than the last. Can all six lines meet in one spot?',
+    label: 'Three circles in a row, all touching the same two lines, which meet at one yellow dot.',
+  },
+  {
+    name: 'same-size',
+    title: 'Make two the same size',
+    question: 'Their lines turn into railway tracks and never meet. What does the yellow line do now?',
+    label: 'Two equal circles between parallel lines, with the yellow line running in the same direction.',
+  },
+  {
+    name: 'nested',
+    title: 'Hide one inside another',
+    question: 'No straight line can hug both of them from outside. Does the rule survive?',
+    label: 'A small circle inside a large one, with their yellow dot still on the line.',
+  },
+];
+---
+
+<section class="band white">
+  <div class="inner">
+    <h2>Try to trick it</h2>
+    <ul>
+      {experiments.map(({ name, title, question, label }) => (
+        <li>
+          <div class="picture">
+            <Figure circles={scene(name, true)} label={label} />
+          </div>
+          <h3>{title}</h3>
+          <p>{question}</p>
+          <button type="button" class="button" data-scene={name}>
+            Set it up
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* The three pictures join into one board. Only the words below keep their distance. */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-5) 0;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    justify-items: start;
+  }
+  .picture {
+    --string: var(--white);
+    inline-size: 100%;
+    margin-block-end: var(--space-4);
+    background: var(--cobalt);
+  }
+  .picture :global(svg) {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 11;
+  }
+  h3,
+  p {
+    padding-inline-end: var(--space-5);
+  }
+  p {
+    margin-block: var(--space-1) var(--space-3);
+  }
+</style>

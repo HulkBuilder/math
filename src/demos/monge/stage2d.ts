@@ -1,34 +1,9 @@
-import { token } from '../../lib/look';
-import { prefersReducedMotion } from '../../lib/tween';
-import {
-  type Camera,
-  fit,
-  homeBox,
-  levelTurn,
-  nearestTurn,
-  rotate,
-  type Size,
-  skyward,
-  toGrid,
-  toScreen,
-  worthSeeing,
-  zoomAt,
-} from './camera';
-import {
-  add,
-  type Circle,
-  CIRCLE_IDS,
-  type CircleId,
-  distance,
-  mapOf,
-  mix,
-  PAIR_IDS,
-  PAIR_MEMBERS,
-  type PairId,
-  scale,
-  sub,
-  type Vec,
-} from './geometry';
+import type { Size } from '../../base/draw/board';
+import { add, type Circle, distance, mix, rotate, scale, sub, type Vec } from '../../base/maths/plane';
+import { token } from '../../base/draw/look';
+import { prefersReducedMotion } from '../../base/draw/tween';
+import { type Camera, fit, homeBox, levelTurn, nearestTurn, skyward, toGrid, toScreen, worthSeeing, zoomAt } from './camera';
+import { CIRCLE_IDS, type CircleId, mapOf, PAIR_IDS, PAIR_MEMBERS, type PairId } from './geometry';
 import { type Drawing, type Hit, letterSize, make, paint, set, show, type Stage, type Subject } from './stage';
 
 const PANELS = 12;
@@ -61,7 +36,7 @@ export class Stage2D implements Stage {
 
   constructor(host: HTMLElement, look: 'kites' | 'plain') {
     this.#kites = look === 'kites';
-    const svg = make('svg', host, { class: `monge-stage ${look}`, 'aria-hidden': 'true' });
+    const svg = make('svg', host, { class: `drawing monge ${look}`, 'aria-hidden': 'true' });
     this.#svg = svg;
 
     const pattern = make('pattern', make('defs', svg), { id: `grid-${look}`, patternUnits: 'userSpaceOnUse' });
@@ -280,7 +255,11 @@ export class Stage2D implements Stage {
       // A circle with another one inside moves its letter out of the way.
       const inside = PAIR_IDS.map((key) => monge?.wraps[key]).find((wrap) => wrap?.kind === 'nested' && wrap.larger === id);
       const aside = inside && !this.#kites ? scale(rotate(inside.direction, this.turn), -r * 0.45) : { x: 0, y: 0 };
-      set(letter, { x: x + aside.x, y: y + aside.y, 'font-size': this.#kites ? Math.max(r * 0.42, 13 * this.#unit) : letterSize(r, this.#unit) });
+      set(letter, {
+        x: x + aside.x,
+        y: y + aside.y,
+        'font-size': this.#kites ? Math.max(r * 0.42, 13 * this.#unit) : letterSize(r, this.#unit),
+      });
     }
   }
 

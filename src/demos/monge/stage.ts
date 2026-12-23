@@ -1,6 +1,7 @@
-export { make, set, show } from '../../lib/svg';
-import type { Size } from './camera';
-import type { Circle, CircleId, Circles, Monge, MongeLine, PairId, Vec } from './geometry';
+export { make, set, show } from '../../base/draw/svg';
+import type { LookStage } from '../../base/draw/board';
+import type { Circle, Vec } from '../../base/maths/plane';
+import type { CircleId, Circles, Monge, MongeLine, PairId } from './geometry';
 
 /** Everything there is to see. The same drawing goes to every look. */
 export interface Drawing {
@@ -34,8 +35,7 @@ export interface Subject {
  * One way of showing the drawing. Pixels are measured from the stage's top left
  * corner. The board does not know which look it is talking to.
  */
-export interface Stage {
-  resize(size: Size, unit: number): void;
+export interface Stage extends LookStage {
   draw(drawing: Drawing): void;
   hit(at: Vec): Hit;
   /** The grid position under a pixel. In 3D, on the level plane at `height`. */
@@ -52,8 +52,6 @@ export interface Stage {
   /** Drag on an empty spot, in pixels since the last call. */
   drag(by: Vec): void;
   zoom(factor: number, anchor: Vec): void;
-  show(): void;
-  hide(): void;
 }
 
 export const paint = (id: CircleId): string =>

@@ -1,0 +1,67 @@
+/* Circles, kites and the empty book. Shared parts are in styles/stage.css. */
+@layer base {
+  .lab[data-step='draw'] > [data-stage][data-over='empty'] {
+    cursor: crosshair;
+  }
+  .drawing.monge .ghost circle,
+  .drawing.monge .ghost path {
+    fill: none;
+    stroke: var(--string);
+    stroke-width: calc(var(--u) * var(--stroke));
+    stroke-dasharray: calc(var(--u) * 9) calc(var(--u) * 9);
+  }
+  .drawing.monge .ghost .letter {
+    fill: var(--string);
+  }
+
+  .drawing.monge .face {
+    fill: var(--c);
+  }
+  .drawing.monge .panels {
+    fill: var(--c2);
+  }
+  .drawing.monge .seams {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: calc(var(--u) * 1.5);
+  }
+  .drawing.monge .rim {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: calc(var(--u) * var(--stroke));
+  }
+  .drawing.monge .hub {
+    fill: var(--white);
+    stroke: var(--ink);
+    stroke-width: calc(var(--u) * 2);
+  }
+  .drawing.monge.plain :is(.panels, .seams) {
+    display: none;
+  }
+  .drawing.monge .halo {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: calc(var(--u) * 3);
+  }
+  .drawing.monge .tangents {
+    stroke: var(--string);
+    stroke-width: calc(var(--u) * var(--stroke-string));
+    stroke-linecap: round;
+  }
+  .drawing.monge .axis {
+    stroke-dasharray: calc(var(--u) * 7) calc(var(--u) * 8);
+  }
+  .drawing.monge .stake {
+    stroke: var(--ink);
+    stroke-width: calc(var(--u) * 4);
+  }
+  .drawing.monge .arrow {
+    fill: var(--answer);
+    stroke: var(--ink);
+    stroke-width: calc(var(--u) * var(--edge-dot));
+    stroke-linejoin: round;
+  }
+  .drawing.monge .cover {
+    fill: var(--ink);
+  }
+}

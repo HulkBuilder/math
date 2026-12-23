@@ -1,9 +1,6 @@
-import { add, type Circle, type MongeLine, scale, sub, type Vec } from './geometry';
-
-export interface Size {
-  width: number;
-  height: number;
-}
+import type { Size } from '../../base/draw/board';
+import { add, type Circle, rotate, scale, sub, type Vec } from '../../base/maths/plane';
+import { type MongeLine } from './geometry';
 
 /** (x, y) is the grid position at the middle of the stage; zoom is pixels per square. */
 export interface Camera extends Vec {
@@ -18,11 +15,6 @@ export interface Box {
   right: number;
   bottom: number;
 }
-
-export const rotate = (p: Vec, angle: number): Vec => ({
-  x: p.x * Math.cos(angle) - p.y * Math.sin(angle),
-  y: p.x * Math.sin(angle) + p.y * Math.cos(angle),
-});
 
 const middle = ({ width, height }: Size): Vec => ({ x: width / 2, y: height / 2 });
 
@@ -110,5 +102,4 @@ export function levelTurn(line: MongeLine, circles: readonly Circle[]): number {
 }
 
 /** The same angle, written as the one closest to `to`, so turning never takes the long way round. */
-export const nearestTurn = (angle: number, to: number): number =>
-  angle - Math.round((angle - to) / (2 * Math.PI)) * 2 * Math.PI;
+export const nearestTurn = (angle: number, to: number): number => angle - Math.round((angle - to) / (2 * Math.PI)) * 2 * Math.PI;

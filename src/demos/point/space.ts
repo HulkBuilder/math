@@ -1,8 +1,10 @@
-import { make, set, show } from '../../lib/svg';
-import { FIELD_OF_VIEW, type Point, project, type Screen, sight, type Vec3, type View } from '../../lib/view3d';
-import { DOT, Marks, type Picture, scaleFor, type Size, type Stage } from './stage';
-
-type Room = import('./room').Room;
+import type { Size } from '../../base/draw/board';
+import { make, set, show } from '../../base/draw/svg';
+import type { Vec } from '../../base/maths/plane';
+import { Lazy } from '../../base/space/lazy';
+import { FIELD_OF_VIEW, project, type Screen, sight, type Vec3, type View } from '../../base/space/view3d';
+import type { Room } from './room';
+import { DOT, Marks, type Picture, scaleFor, type Stage } from './stage';
 
 /** The paper at the start, in squares. Ten times closer, it is ten times larger. */
 const PAPER = { side: 4.4, back: 2.2, front: 3.5, up: 3.2, down: 1.6 };
@@ -19,13 +21,11 @@ export interface Extent {
 
 /** The real thing: three sheets of paper in space. */
 export class Space3D implements Stage {
-  readonly #host: HTMLElement;
   readonly #svg: SVGSVGElement;
   readonly #marks: Marks;
   /** Flat stand-ins for the first two sheets, until the graphics chip is ready. */
   readonly #blank: SVGPathElement[];
-  #room: Room | null = null;
-  #loading: Promise<Room> | null = null;
+  readonly #lazy: Lazy<Room>;
   #size: Size = { width: 1, height: 1 };
   #unit = 1;
   #view: View = { x: 0, z: 0, distance: 20, turn: -0.42, lean: 1 };
@@ -33,9 +33,9 @@ export class Space3D implements Stage {
   scale = 100;
 
   constructor(host: HTMLElement) {
-    this.#host = host;
-    this.#svg = make('svg', host, { class: 'monge-stage point-stage popup', 'aria-hidden': 'true' });
-    this.#blank = ['book-page', 'book-page second'].map((name) => make('path', this.#svg, { class: name }));
+    this.#lazy = new Lazy(async () => (await import('./room')).Room.create(host));
+    this.#svg = make('svg', host, { class: 'drawing point popup', 'aria-hidden': 'true' });
+    this.#blank = ['sheet', 'sheet second'].map((name) => make('path', this.#svg, { class: name }));
     this.#marks = new Marks(this.#svg);
     this.hide();
   }
@@ -44,21 +44,15 @@ export class Space3D implements Stage {
     return this.#room?.engine ?? '';
   }
 
-  /** Fetch Three.js and start the graphics chip. Rejects when there is none to use. */
-  async load(onLost: () => void): Promise<void> {
-    this.#loading ??= import('./room').then(({ Room }) => Room.create(this.#host));
-    try {
-      const room = await this.#loading;
-      room.onLost = () => {
-        this.#room = this.#loading = null;
-        onLost();
-      };
+  get #room() {
+    return this.#lazy.scene;
+  }
+
+  load(onLost: () => void): Promise<void> {
+    return this.#lazy.load(async (room) => {
       room.resize(this.#size);
-      this.#room = room;
-    } catch (error) {
-      this.#loading = null;
-      throw error;
-    }
+      await room.warmUp(this.#view, this.#screen);
+    }, onLost);
   }
 
   resize(size: Size, unit: number): void {
@@ -71,16 +65,16 @@ export class Space3D implements Stage {
     this.#room?.resize(size);
   }
 
-  #at(x: number, y = 0, z = 0): Point {
+  #at(x: number, y = 0, z = 0): Vec {
     return project(this.#view, this.#screen, { x, y, z });
   }
 
-  place(x: number): Point {
+  place(x: number): Vec {
     return this.#at(Math.min(FAR, Math.max(-FAR, x)));
   }
 
   /** The spot on the line that comes closest to the line of sight. */
-  along(at: Point): number {
+  along(at: Vec): number {
     const { eye, toward } = sight(this.#view, this.#screen, at);
     const size = (v: Vec3) => v.x * v.x + v.y * v.y + v.z * v.z;
     const c = size(toward);
@@ -89,7 +83,7 @@ export class Space3D implements Stage {
     return Math.min(FAR, Math.max(-FAR, x));
   }
 
-  drag(by: Point): void {
+  drag(by: Vec): void {
     const { turn, lean } = this.#view;
     // Stay in the corner where all three sheets can be seen.
     this.#view.turn = Math.min(0.9, Math.max(-0.9, turn - by.x * 0.005));
@@ -124,11 +118,26 @@ export class Space3D implements Stage {
             ],
     });
     const { side, back, front, up, down } = paper;
-    const flat = (corners: [number, number, number][]) => `M${corners.map((p) => Object.values(this.#at(...p)).join(' ')).join('L')}Z`;
+    const flat = (corners: [number, number, number][]) =>
+      `M${corners.map((p) => Object.values(this.#at(...p)).join(' ')).join('L')}Z`;
     this.#blank.forEach((sheet) => show(sheet, !this.#room));
     if (!this.#room) {
-      set(this.#blank[0]!, { d: flat([[-side, -down, 0], [side, -down, 0], [side, up, 0], [-side, up, 0]]) });
-      set(this.#blank[1]!, { d: flat([[-side, 0, -back], [side, 0, -back], [side, 0, front], [-side, 0, front]]) });
+      set(this.#blank[0]!, {
+        d: flat([
+          [-side, -down, 0],
+          [side, -down, 0],
+          [side, up, 0],
+          [-side, up, 0],
+        ]),
+      });
+      set(this.#blank[1]!, {
+        d: flat([
+          [-side, 0, -back],
+          [side, 0, -back],
+          [side, 0, front],
+          [-side, 0, front],
+        ]),
+      });
       return;
     }
     this.#room.draw({

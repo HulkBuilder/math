@@ -1,5 +1,5 @@
 ---
-import { DEMOS } from '../demos/registry';
+import { DEMOS } from '../demos/index';
 import Base from '../layouts/Base.astro';
 import { link } from '../site';
 ---
@@ -10,8 +10,14 @@ import { link } from '../site';
       <h1>This page is off the grid</h1>
       <p>The address may have a typo, or the page may have moved.</p>
       <ul>
-        <li><a href={link()}>All demos</a></li>
-        {DEMOS.filter(({ ready }) => ready).map(({ slug, name }) => <li><a href={link(`${slug}/`)}>{name}</a></li>)}
+        <li>
+          <a href={link()}>All demos</a>
+        </li>
+        {DEMOS.filter(({ ready }) => ready).map(({ slug, name }) => (
+          <li>
+            <a href={link(`${slug}/`)}>{name}</a>
+          </li>
+        ))}
       </ul>
     </div>
   </section>

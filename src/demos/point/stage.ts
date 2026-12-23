@@ -1,11 +1,8 @@
-import { make, set, show } from '../../lib/svg';
-import type { Point } from '../../lib/view3d';
-import { rules, strength, type Target, ticks } from './number';
-
-export interface Size {
-  width: number;
-  height: number;
-}
+import type { LookStage, Size } from '../../base/draw/board';
+import { make, set, show } from '../../base/draw/svg';
+import { rules, strength, ticks } from '../../base/maths/exact';
+import type { Vec } from '../../base/maths/plane';
+import { TARGETS, type Target } from './number';
 
 /** Everything there is to see. Distances are in squares on screen, measured from the point. */
 export interface Picture {
@@ -20,23 +17,19 @@ export interface Picture {
 }
 
 /** One way of showing it. The point is always in the middle: only the scale changes. */
-export interface Stage {
-  resize(size: Size, unit: number): void;
+export interface Stage extends LookStage {
   draw(picture: Picture): void;
   /** Pixels per square, near the point. */
   readonly scale: number;
   /** Squares right of the point, for the spot on the line nearest to a pixel. */
-  along(at: Point): number;
-  place(x: number): Point;
+  along(at: Vec): number;
+  place(x: number): Vec;
   /** Drag on an empty spot, in pixels since the last call. */
-  drag(by: Point): void;
-  show(): void;
-  hide(): void;
+  drag(by: Vec): void;
 }
 
 /** About ten squares across, but never so small that a finger cannot aim. */
-export const scaleFor = ({ width, height }: Size, unit: number): number =>
-  Math.max(Math.min(width / 10, height / 6), 46 * unit);
+export const scaleFor = ({ width, height }: Size, unit: number): number => Math.max(Math.min(width / 10, height / 6), 46 * unit);
 
 /** Radius of the dot you hold, in pixels at normal text size. It is the same at every zoom. */
 export const DOT = 9;
@@ -46,11 +39,11 @@ export interface Space {
   unit: number;
   /** Squares you can see on each side of the point. */
   reach: number;
-  place(x: number): Point;
+  place(x: number): Vec;
   /** A spot this many pixels below the line. */
-  below(x: number, pixels: number): Point;
+  below(x: number, pixels: number): Vec;
   /** Where the third sheet cuts the other two, as lines that meet at the point. */
-  cuts(amount: number): (readonly [Point, Point])[];
+  cuts(amount: number): (readonly [Vec, Vec])[];
 }
 
 /** The lines, the ruler, the dot and the arrow. Every look shares them. */
@@ -81,7 +74,7 @@ export class Marks {
 
   draw({ target, zoom, cut, dot, exact }: Picture, space: Space): void {
     const { unit, reach } = space;
-    const ends = (line: SVGLineElement, from: Point, to: Point) => set(line, { x1: from.x, y1: from.y, x2: to.x, y2: to.y });
+    const ends = (line: SVGLineElement, from: Vec, to: Vec) => set(line, { x1: from.x, y1: from.y, x2: to.x, y2: to.y });
     ends(this.#line, space.place(-reach), space.place(reach));
     const cuts = space.cuts(cut);
     this.#cuts.forEach((line, index) => {
@@ -90,7 +83,7 @@ export class Marks {
       if (ending) ends(line, ...ending);
     });
 
-    const marks = ticks(target, zoom, reach);
+    const marks = ticks(TARGETS[target], zoom, reach);
     const steps: string[] = [];
     while (this.#labels.childElementCount < marks.length) make('text', this.#labels, { class: 'digit' });
     [...this.#labels.children].forEach((label, index) => {
@@ -131,7 +124,7 @@ export class Flat implements Stage {
 
   constructor(host: HTMLElement, look: 'kites' | 'plain') {
     this.#kites = look === 'kites';
-    const svg = make('svg', host, { class: `monge-stage point-stage ${look}`, 'aria-hidden': 'true' });
+    const svg = make('svg', host, { class: `drawing point ${look}`, 'aria-hidden': 'true' });
     this.#svg = svg;
     this.#hill = make('rect', svg, { class: 'hill' });
     this.#grid = [0, 1, 2].map(() => make('path', svg, { class: 'grid-line' }));
@@ -140,7 +133,7 @@ export class Flat implements Stage {
     this.hide();
   }
 
-  get #middle(): Point {
+  get #middle(): Vec {
     return { x: this.#size.width / 2, y: this.#size.height * 0.56 };
   }
 
@@ -151,12 +144,12 @@ export class Flat implements Stage {
     set(this.#svg, { viewBox: `0 0 ${size.width} ${size.height}` });
   }
 
-  place(x: number): Point {
+  place(x: number): Vec {
     const { x: middle, y } = this.#middle;
     return { x: middle + Math.min(1e4, Math.max(-1e4, x)) * this.scale, y };
   }
 
-  along(at: Point): number {
+  along(at: Vec): number {
     return (at.x - this.#middle.x) / this.scale;
   }
 
@@ -166,7 +159,7 @@ export class Flat implements Stage {
     const { scale } = this;
     show(this.#hill, this.#kites);
     if (this.#kites) set(this.#hill, { x: 0, y, width, height: height - y });
-    rules(picture.target, picture.zoom).forEach(({ gap, phase }, index) => {
+    rules(TARGETS[picture.target], picture.zoom).forEach(({ gap, phase }, index) => {
       const lines: string[] = [];
       const alpha = this.#kites ? 0 : strength(gap);
       if (alpha > 0) {
@@ -185,7 +178,12 @@ export class Flat implements Stage {
       reach: width / 2 / scale + 0.5,
       place: (at) => this.place(at),
       below: (at, pixels) => ({ x: this.place(at).x, y: y + pixels }),
-      cuts: (amount) => [[{ x, y: -2 }, { x, y: -2 + (height + 4) * amount }]],
+      cuts: (amount) => [
+        [
+          { x, y: -2 },
+          { x, y: -2 + (height + 4) * amount },
+        ],
+      ],
     });
   }
 

@@ -1,0 +1,9 @@
+dist
+.astro
+.claude
+.impeccable
+node_modules
+python
+package-lock.json
+*.md
+src/demos/*/reference.json

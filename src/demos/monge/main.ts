@@ -1,6 +1,6 @@
-import { wireLooks } from '../../lib/looks';
-import { prefersReducedMotion } from '../../lib/tween';
-import { Board, isComplete, type Step } from './board';
+import { wireLooks } from '../../base/draw/look';
+import { prefersReducedMotion } from '../../base/draw/tween';
+import { MongeBoard, isComplete, type Step } from './board';
 import { CIRCLE_IDS, mapOf, PAIR_IDS, PAIR_MEMBERS, type PairId } from './geometry';
 import { isSceneName, MAX_RADIUS, MIN_RADIUS, randomCircles } from './scenes';
 
@@ -29,7 +29,7 @@ export function startMonge(root: HTMLElement): void {
   let noGpu = false;
   let syncLook = () => {};
 
-  const board = new Board(find<HTMLElement>(root, '[data-stage]'), {
+  const board = new MongeBoard(find<HTMLElement>(root, '[data-stage]'), {
     start: 'empty',
     scrolls: false,
     onChange: sync,
@@ -75,14 +75,19 @@ export function startMonge(root: HTMLElement): void {
 
   function prompt(step: Step): readonly [string, string] {
     if (noGpu && board.look === 'plain' && step === 'draw' && !board.circles.A) {
-      return ['Draw circle A', 'The pop-up book needs WebGPU or WebGL, which this browser has turned off. The flat looks work just the same.'];
+      return [
+        'Draw circle A',
+        'The pop-up book needs WebGPU or WebGL, which this browser has turned off. The flat looks work just the same.',
+      ];
     }
     if (step === 'draw') {
       const id = board.nextId()!;
       const heading = { A: 'Draw circle A', B: 'Now circle B', C: 'Last one, circle C' }[id];
       return [
         heading,
-        id === 'A' ? 'Press and drag to draw it, or just tap the dashed circle.' : 'Put it anywhere and make it any size you like.',
+        id === 'A'
+          ? 'Press and drag to draw it, or just tap the dashed circle.'
+          : 'Put it anywhere and make it any size you like.',
       ];
     }
     if (step === 'wrap') {
@@ -105,12 +110,21 @@ export function startMonge(root: HTMLElement): void {
 
     if (board.look === 'popup' && board.sheet) {
       if (!monge.line) {
-        return ['The sheet lies level', 'All three cones are the same height, so the sheet on top never comes down to touch the page.'];
+        return [
+          'The sheet lies level',
+          'All three cones are the same height, so the sheet on top never comes down to touch the page.',
+        ];
       }
       if (monge.line.oneSpot) {
-        return ['The tips are in a row', 'A sheet resting on them can tilt either way, so there are many lines through the one yellow dot.'];
+        return [
+          'The tips are in a row',
+          'A sheet resting on them can tilt either way, so there are many lines through the one yellow dot.',
+        ];
       }
-      return ['Why the dots line up', 'Every cone is as tall as its radius. A flat sheet resting on the tips meets the page in one straight line.'];
+      return [
+        'Why the dots line up',
+        'Every cone is as tall as its radius. A flat sheet resting on the tips meets the page in one straight line.',
+      ];
     }
     if (!monge.line) {
       return ['No dots at all', 'All three circles are the same size. Every pair of lines is parallel, so nothing ever meets.'];

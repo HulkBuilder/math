@@ -1,0 +1,145 @@
+---
+import { DEEPEST } from './number';
+import '../../styles/lab.css';
+import '../../styles/stage.css';
+import './point.css';
+import Looks from '../../components/Looks.astro';
+---
+
+<section class="lab" id="lab" data-point data-step="cut">
+  <div class="intro" data-panel>
+    <h1>On the dot</h1>
+    <p>A point has a place, but no size. Can you hit one?</p>
+  </div>
+
+  <div class="stage" data-stage role="group" aria-label="The drawing. Your dot slides along a line.">
+    <div class="tools" data-over-stage>
+      <Looks />
+    </div>
+    <p class="engine" data-gpu></p>
+    <noscript>
+      <p class="off">This page draws with JavaScript, which is turned off in this browser.</p>
+    </noscript>
+  </div>
+
+  <div class="panel" data-panel>
+    <div class="prompt" aria-live="polite">
+      <h2 data-prompt-title>A line has no width</h2>
+      <p data-prompt-body>Cut it, and you get a point.</p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="button answer" data-action="cut">
+        <span data-word="popup">Cut it with a third sheet</span>
+        <span data-word="kites">Cut the line</span>
+        <span data-word="plain">Cut the line</span>
+      </button>
+      <button type="button" class="button" data-action="closer">
+        10× closer
+      </button>
+      <button type="button" class="button" data-action="slide">
+        Slide it for me
+      </button>
+      <button type="button" class="button" data-action="ten">
+        Ten more for me
+      </button>
+      <button type="button" class="button" data-action="reset">
+        Start over
+      </button>
+    </div>
+
+    <dl class="gap">
+      <div>
+        <dt>Your dot is at</dt>
+        <dd data-address>3.0</dd>
+      </div>
+      <div>
+        <dt>It is off by</dt>
+        <dd>
+          <strong data-gap></strong>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="slider">
+      <label for="zoom">Closer by</label>
+      <output for="zoom" data-times>
+        1 times
+      </output>
+      <input id="zoom" type="range" min="0" max={DEEPEST} step="any" value="0" data-zoom />
+    </div>
+    <p class="size">
+      If a square was 1 cm wide at the start, you now see something as wide as <strong data-size>your hand</strong>.
+    </p>
+
+    <fieldset class="choice">
+      <legend>The point is at</legend>
+      <label>
+        <input type="radio" name="target" value="half" />
+        <span>½</span>
+      </label>
+      <label>
+        <input type="radio" name="target" value="third" checked />
+        <span>⅓</span>
+      </label>
+      <label>
+        <input type="radio" name="target" value="root" />
+        <span>√2</span>
+      </label>
+    </fieldset>
+  </div>
+</section>
+
+<script>
+  import { startPoint } from './main';
+
+  const lab = document.querySelector<HTMLElement>('[data-point]');
+  if (lab) startPoint(lab);
+</script>
+
+<style>
+  .off {
+    padding: 5rem var(--gutter);
+  }
+  .actions .button {
+    padding-inline: var(--space-3);
+  }
+  .gap {
+    display: grid;
+    justify-content: stretch;
+    margin: 0;
+  }
+  .gap div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .slider {
+    --c: var(--circle-b);
+  }
+  .size {
+    /* Two lines, whatever the size is called. */
+    min-block-size: 4.65em;
+    margin-block-start: calc(var(--space-2) * -1);
+  }
+  legend {
+    padding: 0 0 var(--space-2);
+    font-weight: var(--weight-strong);
+  }
+  .choice {
+    flex-wrap: wrap;
+  }
+  .choice label {
+    min-inline-size: 3.6rem;
+    font-size: 1.25rem;
+  }
+  [data-step='cut'] :is([data-action]:not([data-action='cut']), .gap, .slider, .size, .choice),
+  [data-step='aim'] [data-action='cut'] {
+    display: none;
+  }
+</style>

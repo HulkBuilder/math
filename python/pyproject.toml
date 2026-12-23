@@ -3,11 +3,11 @@ name = "geometry-checks"
 version = "0.1.0"
 description = "Proves each theorem symbolically and writes the reference answers the website is tested against."
 requires-python = ">=3.12"
-dependencies = ["sympy>=1.13"]
+dependencies = ["mpmath>=1.3", "sympy>=1.13"]
 
 [project.scripts]
-monge-proof = "geometry_checks.monge:print_proof"
-monge-fixtures = "geometry_checks.monge:write_fixtures"
+prove = "geometry_checks.cli:prove"
+reference = "geometry_checks.cli:write_reference"
 
 [dependency-groups]
 dev = ["pytest>=8"]

@@ -1,6 +1,10 @@
 # SPATIAL MATH
 
-Interactive geometry demos for kids and grown-ups. The first one is **Monge's theorem**: draw any three circles, wrap each pair in straight lines, and the three crossing points always land on one line.
+Interactive geometry demos for kids and grown-ups, at **https://hulkbuilder.github.io/math/**.
+
+- **Monge's theorem**: draw any three circles, wrap each pair in straight lines, and the three crossing points always land on one line.
+- **On the dot**: a point has no size. Zoom in as far as you like and find out which numbers land on it exactly, and which only come close.
+- **Pythagoras** is next.
 
 Every demo comes in three materials, and the switch sits on the drawing:
 
@@ -24,10 +28,11 @@ npm run dev        # http://localhost:4321
 | Command | What it does |
 | --- | --- |
 | `npm run build` | Builds the site into `dist/` |
-| `npm run check` | Type-checks everything |
-| `npm test` | Tests the geometry against the Python answers |
-| `npm run proof` | Proves the theorem with SymPy and runs the Python tests |
-| `npm run fixtures` | Recalculates the reference answers in `tests/fixtures/` |
+| `npm run check` | Checks formatting and types |
+| `npm run format` | Formats every file |
+| `npm test` | Tests the maths against the Python answers, and that demos stay apart |
+| `npm run proof` | Proves what each demo claims, with SymPy and mpmath, and runs the Python tests |
+| `npm run reference` | Recalculates each demo's `reference.json` |
 
 To try it on a phone or tablet on the same Wi-Fi, run `npm run dev -- --host` and open the network address it prints. Browsers only offer WebGPU on `https` or `localhost`, so a phone will use WebGL 2 there and WebGPU on the published site.
 
@@ -39,26 +44,21 @@ To change a font, install it from [Fontsource](https://fontsource.org), list its
 
 ## Add a demo
 
-1. Add an entry to `src/demos/registry.ts`. The header menu and the home page are built from it. Pythagoras is already listed with `ready: false`.
-2. Create `src/pages/<slug>.astro` and put its code in `src/demos/<slug>/`.
-3. Set `ready: true`.
-
-Use `link()` from `src/site.ts` for links inside the site, because GitHub Pages serves it from a subfolder. The site's name is in that file too.
+Make a folder in `src/demos/`. The menu, the home page and the demo's own page come from it, and no other file changes. [CONTRIBUTING.md](CONTRIBUTING.md) has a small working example and a list of what you can build on.
 
 ## Where things are
 
 | Path | Contents |
 | --- | --- |
+| `src/demos/<name>/` | One demo: its page, drawing, maths and tests. Demos never use each other |
+| `src/base/maths/` | Points, circles and crossings, and places with 130 exact digits |
+| `src/base/draw/` | The board every demo extends, the three looks, SVG parts and movement |
+| `src/base/space/` | The 3D camera, the graphics chip, paper and light |
 | `src/styles/tokens.css`, `fonts.ts` | The whole design in one place |
-| `src/lib/gpu-stage.ts`, `view3d.ts` | The 3D base every demo shares: the graphics chip and the camera |
-| `src/lib/look.ts` | The three looks, and remembering which one was chosen |
-| `src/demos/monge/geometry.ts` | The maths, with no drawing code |
-| `src/demos/monge/board.ts` | The construction: steps, dragging, keyboard and changing looks |
-| `src/demos/monge/main.ts`, `home.ts` | The demo page's panel, and the playable home page |
-| `src/demos/monge/stage2d.ts` | Kites and plain |
-| `src/demos/monge/stage3d.ts`, `paper.ts`, `book.ts` | The pop-up book: camera and touch, drawing, sizes |
-| `src/components/monge/` | The sections of the page |
-| `python/` | The proof and the reference answers, managed by uv |
+| `src/components/`, `src/layouts/` | The header, footer, look switch and page frame |
+| `python/` | The proofs and the reference answers, managed by uv |
+
+Links inside the site use `link()` from `src/site.ts`, because GitHub Pages serves it from a subfolder. The site's name is in that file too.
 
 ## Publishing
 

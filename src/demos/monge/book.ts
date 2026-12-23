@@ -1,7 +1,9 @@
 /** The pop-up book as plain numbers: where it lies, and what lies on it. */
-import type { Vec3 } from '../../lib/view3d';
-import { type Size, worthSeeing } from './camera';
-import { add, CIRCLE_IDS, type Circle, type MongeLine, scale, type Vec } from './geometry';
+import type { Size } from '../../base/draw/board';
+import { add, type Circle, scale, type Vec } from '../../base/maths/plane';
+import type { Vec3 } from '../../base/space/view3d';
+import { worthSeeing } from './camera';
+import { CIRCLE_IDS, type MongeLine } from './geometry';
 import type { Subject } from './stage';
 
 /** Grid x is world x, grid y is world z, and height is up. */
@@ -18,9 +20,6 @@ export interface Book {
 
 /** How far the cover sticks out around the pages. */
 export const COVER = 0.32;
-/** Shadow length for something one unit tall, and the way shadows fall. */
-export const SHADOW = 1.6;
-export const SHADOW_WAY: Vec = { x: 0.9, y: 0.436 };
 
 const SHAPE = 1.42;
 const HOME = 20.5;

@@ -1,0 +1,32 @@
+---
+/** The finished theorem, ready to be pulled about. Shown at the top of the home page. */
+import Looks from '../../components/Looks.astro';
+import { link } from '../../site';
+import '../../styles/stage.css';
+import './monge.css';
+import Word from './Word.astro';
+---
+
+<div class="say">
+  <p>
+    Pull a <Word />. The three yellow dots never leave the line.
+  </p>
+  <a class="button strong" href={link('monge/')}>
+    Build it yourself
+  </a>
+</div>
+<div class="stage" data-stage role="group" aria-label="Three circles, three yellow dots and one line. Each circle can be moved.">
+  <div class="switch">
+    <Looks />
+  </div>
+  <noscript>
+    <p class="off">This page draws with JavaScript, which is turned off in this browser.</p>
+  </noscript>
+</div>
+
+<script>
+  import { startHome } from './home';
+
+  const home = document.querySelector<HTMLElement>('[data-hero]');
+  if (home) startHome(home);
+</script>

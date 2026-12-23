@@ -25,7 +25,10 @@ export const fonts = [
     cssVariable: '--font-body' as const,
     provider: fontProviders.local(),
     fallbacks: ['Verdana', 'sans-serif'],
-    options: from('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal', '200 800'),
+    options: from(
+      '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal',
+      '200 800',
+    ),
   },
   {
     // Stretches fractions and brackets properly. Only downloaded when a formula is on screen.

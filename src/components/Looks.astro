@@ -1,16 +1,14 @@
 ---
 /** The material switch. It sits on the stage, because the stage is what it changes. */
-import { LOOK_NAMES, LOOKS } from '../lib/look';
+import { LOOK_NAMES, LOOKS } from '../base/draw/look';
 ---
 
 <fieldset class="choice" data-over-stage>
   <legend class="unseen">Show it as</legend>
-  {
-    LOOKS.map((look, index) => (
-      <label>
-        <input type="radio" name="look" value={look} checked={index === 0} />
-        <span>{LOOK_NAMES[look]}</span>
-      </label>
-    ))
-  }
+  {LOOKS.map((look, index) => (
+    <label>
+      <input type="radio" name="look" value={look} checked={index === 0} />
+      <span>{LOOK_NAMES[look]}</span>
+    </label>
+  ))}
 </fieldset>

@@ -10,12 +10,14 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "npm run check:ts && npm run check:astro",
+    "check": "npm run check:format && npm run check:ts && npm run check:astro",
+    "check:format": "prettier --check --log-level warn .",
     "check:ts": "astro sync && tsc --noEmit",
     "check:astro": "npx --yes -p @astrojs/check@0.9.12 -p typescript@6.0.3 astro-check",
-    "test": "vitest run --dir tests",
-    "proof": "uv run --project python monge-proof && uv run --project python pytest python -q",
-    "fixtures": "uv run --project python monge-fixtures"
+    "format": "prettier --write --log-level warn .",
+    "test": "vitest run --dir src",
+    "proof": "uv run --project python prove && uv run --project python pytest python -q",
+    "reference": "uv run --project python reference"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
@@ -27,6 +29,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

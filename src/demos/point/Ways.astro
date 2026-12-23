@@ -1,0 +1,122 @@
+---
+import type { Target } from './number';
+
+const ways: { target: Target; name: string; title: string; text: string }[] = [
+  {
+    target: 'half',
+    name: '½',
+    title: 'The digits stop',
+    text: 'One half is 0.5, and then nothing. So a dot at 0.5 is on the point for good.',
+  },
+  {
+    target: 'third',
+    name: '⅓',
+    title: 'The digits do not stop, but a fraction hits it',
+    text: '0.3333… always falls a little short. Cut the square into three equal parts instead, and the first cut is exactly there.',
+  },
+  {
+    target: 'root',
+    name: '√2',
+    title: 'No fraction hits it, but a drawing rule does',
+    text: 'Take the diagonal of a square with sides of 1 and swing it down to the line. Where it lands is exactly √2.',
+  },
+];
+---
+
+<section class="band white" id="ways">
+  <div class="inner">
+    <h2>Three ways to be on the dot</h2>
+    <ul>
+      {ways.map(({ target, name, title, text }) => (
+        <li>
+          <div class="picture">
+            <svg viewBox="-24 -130 320 190" aria-hidden="true">
+              {target === 'root' && (
+                <>
+                  <path d="M0 0V-110H110V0Z" fill="var(--circle-c)" />
+                  <path d="M0 0 110 -110A155.56 155.56 0 0 1 155.56 0" fill="none" stroke="var(--white)" class="line" />
+                </>
+              )}
+              {target === 'third' &&
+                [0, 1, 2].map((i) => (
+                  <path d={`M${(i * 110) / 3} 0V-110H${((i + 1) * 110) / 3}V0Z`} fill={`var(--circle-${'cbc'[i]})`} />
+                ))}
+              {target === 'half' &&
+                [0, 1].map((i) => <path d={`M${i * 55} 0V-110H${(i + 1) * 55}V0Z`} fill={`var(--circle-${'cb'[i]})`} />)}
+              <path d="M-24 0H296M0 0V9M110 0V9M220 0V9" fill="none" stroke="var(--white)" class="line" />
+              {['0', '1', '2'].map((n, i) => (
+                <text x={i * 110} y="32">
+                  {n}
+                </text>
+              ))}
+              <circle cx={{ half: 55, third: 110 / 3, root: 155.56 }[target]} cy="0" r="5.5" class="dot" />
+              <text x={{ half: 55, third: 110 / 3, root: 155.56 }[target]} y="34" class="name">
+                {name}
+              </text>
+            </svg>
+          </div>
+          <h3>{title}</h3>
+          <p>{text}</p>
+          <button type="button" class="button" data-target={target}>
+            Try {name}
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    column-gap: 0;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    /* The same four rows for all three, so pictures and buttons line up. */
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    justify-items: start;
+    margin-block-end: var(--space-5);
+  }
+  .picture {
+    inline-size: 100%;
+    margin-block-end: var(--space-4);
+    background: var(--cobalt);
+  }
+  svg {
+    display: block;
+    inline-size: 100%;
+  }
+  .line {
+    vector-effect: non-scaling-stroke;
+    stroke-width: calc(var(--stroke-string) * 1px);
+  }
+  .dot {
+    fill: var(--answer);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  text {
+    fill: var(--white);
+    font: 400 15px var(--font-heading);
+    text-anchor: middle;
+  }
+  .name {
+    fill: var(--answer);
+    /* The heading font has no ⅓. */
+    font: var(--weight-strong) 20px var(--font-text);
+  }
+  h3,
+  p {
+    padding-inline-end: var(--space-5);
+  }
+  p {
+    margin-block: var(--space-1) var(--space-3);
+    align-self: start;
+  }
+</style>

@@ -1,5 +1,6 @@
-import type { Look } from '../../lib/look';
-import { type Circle, type Circles, distance, PAIR_IDS, solveMonge, type Vec } from './geometry';
+import { type Circle, distance, type Vec } from '../../base/maths/plane';
+import type { Look } from '../../base/draw/look';
+import { type Circles, PAIR_IDS, solveMonge } from './geometry';
 
 export const MIN_RADIUS = 0.5;
 export const MAX_RADIUS = 4;
@@ -45,9 +46,7 @@ const FLYING = {
 const quarterTurn = (c: Circle): Circle => ({ x: -c.y, y: c.x, r: c.r });
 
 const turned = (circles: Circles, wide: boolean): Circles =>
-  wide
-    ? { A: quarterTurn(circles.A), B: quarterTurn(circles.B), C: quarterTurn(circles.C) }
-    : circles;
+  wide ? { A: quarterTurn(circles.A), B: quarterTurn(circles.B), C: quarterTurn(circles.C) } : circles;
 
 export const scene = (name: SceneName, wide: boolean): Circles => turned(SCENES[name], wide);
 

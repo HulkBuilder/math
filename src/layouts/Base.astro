@@ -44,12 +44,16 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
     </script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
     <Header quiet={ownTitle} />
-    <main id="main"><slot /></main>
+    <main id="main">
+      <slot />
+    </main>
     <Footer />
     <script>
-      import { currentLook, setLook } from '../lib/look';
+      import { currentLook, setLook } from '../base/draw/look';
       // Colours the phone's status bar to match the page.
       setLook(currentLook(), false);
     </script>

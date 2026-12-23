@@ -1,8 +1,10 @@
-import { prefersReducedMotion } from '../../lib/tween';
-import { frame, land, pixelsPerUnit, pose, project, type Screen, sight, type Vec3, type View } from '../../lib/view3d';
+import type { Size } from '../../base/draw/board';
+import { add, type Circle, distance, scale, sub, type Vec } from '../../base/maths/plane';
+import { prefersReducedMotion } from '../../base/draw/tween';
+import { Lazy } from '../../base/space/lazy';
+import { frame, land, pixelsPerUnit, pose, project, type Screen, sight, type Vec3, type View } from '../../base/space/view3d';
 import { type Book, bookFor, corners, COVER, extent, hitCone, mixBook } from './book';
-import type { Size } from './camera';
-import { add, type Circle, CIRCLE_IDS, distance, mapOf, PAIR_IDS, scale, sub, type Vec } from './geometry';
+import { CIRCLE_IDS, mapOf, PAIR_IDS } from './geometry';
 import type { Paper } from './paper';
 import { type Drawing, type Hit, letterSize, make, paint, set, show, type Stage, type Subject } from './stage';
 import { nearestDot } from './stage2d';
@@ -11,8 +13,7 @@ import { nearestDot } from './stage2d';
 const leanFor = ({ width, height }: Size): number => Math.min(0.92, Math.max(0.55, 0.4 + (0.25 * width) / height));
 const TOP_VIEW = 0.03;
 
-const path = (points: readonly Vec[]): string =>
-  `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}Z`;
+const path = (points: readonly Vec[]): string => `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}Z`;
 
 /**
  * The pop-up book. This part is light: camera, touch, and the letters on top.
@@ -27,15 +28,13 @@ export class Stage3D implements Stage {
   /** A clear sheet resting on the tips of the cones. */
   sheet = false;
 
-  readonly #host: HTMLElement;
   readonly #svg: SVGSVGElement;
   readonly #blank;
   readonly #letters;
   readonly #labels;
   readonly #ghost;
   readonly #handle;
-  #paper: Paper | null = null;
-  #loading: Promise<Paper> | null = null;
+  readonly #lazy: Lazy<Paper>;
   #size: Size = { width: 1, height: 1 };
   #unit = 1;
   #view: View = { x: 0, z: 0, distance: 50, turn: 0, lean: 0.9 };
@@ -44,13 +43,13 @@ export class Stage3D implements Stage {
   #drawing: Drawing | null = null;
 
   constructor(host: HTMLElement) {
-    this.#host = host;
-    const svg = make('svg', host, { class: 'monge-stage popup', 'aria-hidden': 'true' });
+    this.#lazy = new Lazy(async () => (await import('./paper')).Paper.create(host));
+    const svg = make('svg', host, { class: 'drawing monge popup', 'aria-hidden': 'true' });
     this.#svg = svg;
     this.#blank = make('g', svg);
-    make('path', this.#blank, { class: 'book-cover' });
-    make('path', this.#blank, { class: 'book-page' });
-    make('path', this.#blank, { class: 'book-page second' });
+    make('path', this.#blank, { class: 'cover' });
+    make('path', this.#blank, { class: 'sheet' });
+    make('path', this.#blank, { class: 'sheet second' });
     const ghost = make('g', svg, { class: 'ghost' });
     this.#ghost = { group: ghost, ring: make('path', ghost), letter: make('text', ghost, { class: 'letter' }) };
     this.#letters = mapOf(CIRCLE_IDS, (id) => {
@@ -67,22 +66,11 @@ export class Stage3D implements Stage {
     this.hide();
   }
 
-  /** Fetch Three.js and start the graphics chip. Rejects when there is none to use. */
-  async load(onLost: () => void): Promise<void> {
-    this.#loading ??= import('./paper').then(({ Paper }) => Paper.create(this.#host));
-    try {
-      const paper = await this.#loading;
-      paper.onLost = () => {
-        this.#paper = this.#loading = null;
-        onLost();
-      };
+  load(onLost: () => void): Promise<void> {
+    return this.#lazy.load(async (paper) => {
       paper.resize(this.#size);
-      if (!this.#paper) await paper.warmUp(this.#view, this.#screen);
-      this.#paper = paper;
-    } catch (error) {
-      this.#loading = null;
-      throw error;
-    }
+      await paper.warmUp(this.#view, this.#screen);
+    }, onLost);
   }
 
   get loaded(): boolean {
@@ -91,6 +79,10 @@ export class Stage3D implements Stage {
 
   get engine(): string {
     return this.#paper?.engine ?? '';
+  }
+
+  get #paper() {
+    return this.#lazy.scene;
   }
 
   get turn(): number {
@@ -263,11 +255,18 @@ export class Stage3D implements Stage {
     if (ghost) {
       const { circle, id } = ghost;
       const ring = Array.from({ length: 72 }, (_, i) =>
-        this.#at({ x: circle.x + Math.cos((i / 36) * Math.PI) * circle.r, y: circle.y + Math.sin((i / 36) * Math.PI) * circle.r }),
+        this.#at({
+          x: circle.x + Math.cos((i / 36) * Math.PI) * circle.r,
+          y: circle.y + Math.sin((i / 36) * Math.PI) * circle.r,
+        }),
       );
       set(this.#ghost.ring, { d: path(ring) });
       const at = this.#at(circle);
-      set(this.#ghost.letter, { x: at.x, y: at.y, 'font-size': letterSize(circle.r * pixelsPerUnit(this.#view, this.#screen) * 0.8, unit) });
+      set(this.#ghost.letter, {
+        x: at.x,
+        y: at.y,
+        'font-size': letterSize(circle.r * pixelsPerUnit(this.#view, this.#screen) * 0.8, unit),
+      });
       this.#ghost.letter.textContent = id;
     }
 

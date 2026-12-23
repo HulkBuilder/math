@@ -1,10 +1,18 @@
 # SPATIAL MATH
 
-Interactive geometry demos for kids and adults. Static Astro site on GitHub Pages. `PRODUCT.md` says who it is for, `README.md` says how to run it and add a demo.
+Interactive geometry demos for kids and adults. Static Astro site on GitHub Pages. `PRODUCT.md` says who it is for, `README.md` says how to run it, `CONTRIBUTING.md` how to add a demo.
+
+## Structure
+
+- `src/demos/<name>/` is one demo, complete with its page, picture, maths and tests. Adding or removing one changes no other file. `src/demos/index.ts` and `astro.config.ts` find demos by folder.
+- `src/base/` is what demos share: `maths`, `draw`, `space`. It never imports from a demo, and a demo never imports from another. `src/demos/modules.test.ts` enforces this.
+- Before writing maths, drawing or 3D code in a demo, look in `src/base/`. When a second demo needs something, move it there with a test.
+- Each demo has a Python file of the same name in `python/src/geometry_checks/demos/` that proves its claims.
+- When the shared parts change, keep `CONTRIBUTING.md` true. Its example must still build.
 
 ## Before finishing a change
 
-Run `npm run check`, `npm test` and `npm run proof`. Look at the page on a phone size and a desktop size.
+Run `npm run format`, then `npm run check`, `npm test` and `npm run proof`. Look at the page on a phone size and a desktop size.
 
 ## Design skills: who decides what
 
@@ -27,11 +35,11 @@ Not installed from Emil's repo, on purpose: `apple-design`, `prototype`, `ui-res
 
 ## Looks
 
-Pop-up (3D), Kites and Plain are three materials by one designer. They share type, layout, controls and copy, and differ only in their block at the end of `tokens.css` and in how the stage draws. A demo keeps its state in one place and draws it through a `Stage` for each look (see `src/demos/monge/stage.ts`), so switching never loses the visitor's work.
+Pop-up (3D), Kites and Plain are three materials by one designer. They share type, layout, controls and copy, and differ only in their block at the end of `tokens.css` and in how the stage draws. A demo keeps its state in one place and draws it through a stage for each look (`Board` and `LookStage` in `src/base/draw/board.ts`), so switching never loses the visitor's work.
 
 ## 3D
 
-- Every 3D view builds on `src/lib/gpu-stage.ts`: Three.js with WebGPU, falling back to WebGL 2. Do not start a second renderer.
+- Every 3D view builds on `src/base/space/gpu-stage.ts`: Three.js with WebGPU, falling back to WebGL 2. Do not start a second renderer.
 - Write custom materials and GPU effects in TSL, so one version runs on both.
 - Add another tool only when a demo needs it: Rapier for physics, Manifold for cutting solids apart. Load it lazily.
 - Draw only when something changed, so phones stay cool.

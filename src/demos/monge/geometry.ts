@@ -2,14 +2,7 @@
  * Pure geometry for Monge's theorem. No DOM, no rendering.
  * Coordinates are in grid squares, with y pointing down like the screen.
  */
-export interface Vec {
-  x: number;
-  y: number;
-}
-
-export interface Circle extends Vec {
-  r: number;
-}
+import { add, type Circle, cross, crossing, distance, mix, scale, sub, unit, type Vec } from '../../base/maths/plane';
 
 export const CIRCLE_IDS = ['A', 'B', 'C'] as const;
 export type CircleId = (typeof CIRCLE_IDS)[number];
@@ -31,21 +24,6 @@ export const mapOf = <K extends string, V>(keys: readonly K[], build: (key: K) =
 const SAME_SIZE = 1e-6;
 /** Points closer than this count as one point. */
 const SAME_SPOT = 1e-6;
-
-export const add = (a: Vec, b: Vec): Vec => ({ x: a.x + b.x, y: a.y + b.y });
-export const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y });
-export const scale = (a: Vec, k: number): Vec => ({ x: a.x * k, y: a.y * k });
-export const mix = (a: Vec, b: Vec, t: number): Vec => ({
-  x: a.x + (b.x - a.x) * t,
-  y: a.y + (b.y - a.y) * t,
-});
-export const distance = (a: Vec, b: Vec): number => Math.hypot(a.x - b.x, a.y - b.y);
-export const cross = (a: Vec, b: Vec): number => a.x * b.y - a.y * b.x;
-
-function unit(v: Vec): Vec | null {
-  const length = Math.hypot(v.x, v.y);
-  return length < 1e-12 ? null : scale(v, 1 / length);
-}
 
 /** One outer tangent, given by the two places where it touches the circles. */
 export interface Tangent {
@@ -109,13 +87,8 @@ export function wrapPair(circles: Circles, pair: PairId): Wrap {
 }
 
 /** Where two tangents cross, found only from their touch points. */
-export function crossingOf([a, b]: readonly [Tangent, Tangent]): Vec | null {
-  const da = sub(a.onSmaller, a.onLarger);
-  const db = sub(b.onSmaller, b.onLarger);
-  const denominator = cross(da, db);
-  if (Math.abs(denominator) < 1e-12) return null;
-  return add(a.onLarger, scale(da, cross(sub(b.onLarger, a.onLarger), db) / denominator));
-}
+export const crossingOf = ([a, b]: readonly [Tangent, Tangent]): Vec | null =>
+  crossing(a.onLarger, a.onSmaller, b.onLarger, b.onSmaller);
 
 export interface MongeLine {
   through: Vec;

@@ -1,61 +1,41 @@
 ---
-import Looks from '../components/Looks.astro';
-import Figure from '../components/monge/Figure.astro';
-import Point from '../components/point/Figure.astro';
-import Squares from '../components/Squares.astro';
-import Word from '../components/Word.astro';
-import { scene } from '../demos/monge/scenes';
-import { DEMOS } from '../demos/registry';
+import { DEMOS } from '../demos';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Hero from '../demos/monge/Hero.astro';
 import Base from '../layouts/Base.astro';
 import { link, SITE } from '../site';
-import '../styles/stage.css';
+
+const pictures = import.meta.glob<{ default: AstroComponentFactory }>('../demos/*/Picture.astro', { eager: true });
+const demos = DEMOS.map((demo) => ({ ...demo, Picture: pictures[`../demos/${demo.slug}/Picture.astro`]!.default }));
 ---
 
 <Base ownTitle>
-  <section class="hero" data-home>
+  <section class="hero" data-hero>
     <h1>{SITE.name}</h1>
-    <div class="say">
-      <p>Pull a <Word />. The three yellow dots never leave the line.</p>
-      <a class="button strong" href={link('monge/')}>Build it yourself</a>
-    </div>
-    <div class="stage" data-stage role="group" aria-label="Three circles, three yellow dots and one line. Each circle can be moved.">
-      <div class="switch"><Looks /></div>
-      <noscript><p class="off">This page draws with JavaScript, which is turned off in this browser.</p></noscript>
-    </div>
+    <Hero />
   </section>
 
   <section class="band white">
     <div class="inner">
       <h2>Demos</h2>
       <ul>
-        {
-          DEMOS.map(({ slug, name, hook, about, ready }) => (
-            <li>
-              <div>
-                <h3>{ready ? <a href={link(`${slug}/`)}>{name}</a> : name}</h3>
-                <p class="hook">{hook}</p>
-                <p>{about}</p>
-                {!ready && <p>Coming next.</p>}
-              </div>
-              <div class="picture">
-                {slug === 'monge' && <Figure circles={scene('example', true)} label="" />}
-                {slug === 'point' && <Point />}
-                {slug === 'pythagoras' && <Squares />}
-              </div>
-            </li>
-          ))
-        }
+        {demos.map(({ slug, name, hook, about, ready, Picture }) => (
+          <li>
+            <div>
+              <h3>{ready ? <a href={link(`${slug}/`)}>{name}</a> : name}</h3>
+              <p class="hook">{hook}</p>
+              <p>{about}</p>
+              {!ready && <p>Coming next.</p>}
+            </div>
+            <div class="picture">
+              <Picture />
+            </div>
+          </li>
+        ))}
       </ul>
     </div>
   </section>
 </Base>
-
-<script>
-  import { startHome } from '../demos/monge/home';
-
-  const home = document.querySelector<HTMLElement>('[data-home]');
-  if (home) startHome(home);
-</script>
 
 <style>
   .hero {
@@ -73,7 +53,7 @@ import '../styles/stage.css';
     word-spacing: normal;
     text-wrap: wrap;
   }
-  .say {
+  .hero > :global(.say) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -83,15 +63,15 @@ import '../styles/stage.css';
     font-size: var(--size-lead);
     line-height: 1.35;
   }
-  .stage {
+  .hero > :global(.stage) {
     min-block-size: 20rem;
   }
-  .switch {
+  .hero :global(.switch) {
     position: absolute;
     z-index: 1;
     inset: var(--space-2) auto auto var(--gutter-start);
   }
-  .off {
+  .hero :global(.off) {
     padding: 5rem var(--gutter);
   }
   /* Phones: the name takes two lines beside the menu, and the button waits under the thumb. */
@@ -103,7 +83,7 @@ import '../styles/stage.css';
       max-inline-size: 5.9em;
       font-size: min(calc((100vw - 2 * var(--gutter) - 6.8rem) / 5.75), 4.5rem);
     }
-    .say .button {
+    .hero > :global(.say) > :global(.button) {
       position: absolute;
       z-index: 1;
       inset: auto var(--gutter-end) max(var(--space-3), env(safe-area-inset-bottom)) auto;

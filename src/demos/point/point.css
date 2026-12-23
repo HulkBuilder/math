@@ -1,0 +1,47 @@
+/* ── On the dot ── */
+@layer base {
+  .drawing.point :is(.crease, .tick) {
+    fill: none;
+    stroke: var(--string);
+    stroke-width: calc(var(--u) * var(--stroke-string));
+  }
+  .drawing.point .digit {
+    fill: var(--label);
+    font-family: var(--font-text);
+    font-weight: var(--weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The dot as it was drawn, swollen by the zoom. */
+  .drawing.point .blot {
+    fill: var(--circle-c);
+    opacity: 0.3;
+  }
+  .drawing.point .held-face {
+    fill: var(--circle-b);
+  }
+  .drawing.point .held-shade {
+    fill: var(--circle-b-shade);
+  }
+  .drawing.point:not(.popup) .held-shade {
+    display: none;
+  }
+  .drawing.point .held-rim {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: var(--edge-dot);
+  }
+  .drawing.point .exact :is(.held-face, .held-shade) {
+    fill: var(--answer);
+  }
+  .drawing.point .needle {
+    fill: var(--answer);
+    stroke: var(--ink);
+    stroke-width: var(--edge-answer);
+    stroke-linejoin: miter;
+  }
+  .drawing.point .dot-label {
+    text-anchor: middle;
+    font-size: 17px;
+    stroke-width: 5px;
+  }
+}

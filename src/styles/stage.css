@@ -1,5 +1,6 @@
-/* The drawings. Their parts are created in script, so these rules are global.
-   --u keeps strokes in step with the text size on large screens. */
+/* The stage, and the parts of a drawing that look the same in every demo. They
+   are created in script, so these rules are global. Rules for one demo go in
+   that demo's own folder. --u keeps strokes in step with the text size. */
 @layer base {
   [data-stage] {
     position: relative;
@@ -15,7 +16,7 @@
     --stage-ground: var(--sheet);
   }
   [data-stage] > canvas,
-  [data-stage] > .monge-stage {
+  [data-stage] > .drawing {
     position: absolute;
     inset: 0;
     display: block;
@@ -34,10 +35,7 @@
   [data-stage]:active {
     cursor: grabbing;
   }
-  [data-step='draw'] > [data-stage][data-over='empty'] {
-    cursor: crosshair;
-  }
-  /* Keyboard focus for each circle. Pointers go straight through to the stage. */
+  /* Keyboard focus for something that can be moved. Pointers go straight through to the stage. */
   .grip {
     position: absolute;
     inset: 0 auto auto 0;
@@ -53,18 +51,18 @@
     box-shadow: inset 0 0 0 0.15rem var(--ink);
   }
 
-  .monge-stage {
+  .drawing {
     --u: 0.0625rem;
   }
-  .monge-stage text {
+  .drawing text {
     font-family: var(--font-heading);
     text-anchor: middle;
     dominant-baseline: central;
   }
-  .monge-stage .letter {
+  .drawing .letter {
     fill: var(--ink);
   }
-  .monge-stage .dot-label {
+  .drawing .dot-label {
     fill: var(--label);
     font-size: calc(var(--u) * 17);
     paint-order: stroke;
@@ -72,146 +70,38 @@
     stroke-width: calc(var(--u) * 5);
     stroke-linejoin: round;
   }
-  .monge-stage .handle {
+  .drawing .handle {
     fill: var(--white);
     stroke: var(--ink);
     stroke-width: calc(var(--u) * 3);
   }
-  .monge-stage .ghost circle,
-  .monge-stage .ghost path {
-    fill: none;
-    stroke: var(--string);
-    stroke-width: calc(var(--u) * var(--stroke));
-    stroke-dasharray: calc(var(--u) * 9) calc(var(--u) * 9);
-  }
-  .monge-stage .ghost .letter {
-    fill: var(--string);
-  }
-
-  /* ── Flat looks ── */
-  .monge-stage .grid-line {
+  .drawing .grid-line {
     fill: none;
     stroke: var(--grid);
     stroke-width: calc(var(--u) * var(--stroke-thin));
   }
-  .monge-stage .face {
-    fill: var(--c);
-  }
-  .monge-stage .panels {
-    fill: var(--c2);
-  }
-  .monge-stage .seams {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: calc(var(--u) * 1.5);
-  }
-  .monge-stage .rim {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: calc(var(--u) * var(--stroke));
-  }
-  .monge-stage .hub {
-    fill: var(--white);
-    stroke: var(--ink);
-    stroke-width: calc(var(--u) * 2);
-  }
-  .monge-stage.plain :is(.panels, .seams) {
-    display: none;
-  }
-  .monge-stage .halo {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: calc(var(--u) * 3);
-  }
-  .monge-stage .tangents {
-    stroke: var(--string);
-    stroke-width: calc(var(--u) * var(--stroke-string));
-    stroke-linecap: round;
-  }
-  .monge-stage .axis {
-    stroke-dasharray: calc(var(--u) * 7) calc(var(--u) * 8);
-  }
-  .monge-stage .hill {
+  .drawing .hill {
     fill: var(--hill);
   }
-  .monge-stage .answer-edge {
+  .drawing .answer-edge {
     stroke: var(--ink);
     stroke-width: calc(var(--u) * (var(--stroke-answer) + 2 * var(--edge-answer)));
   }
-  .monge-stage .answer {
+  .drawing .answer {
     stroke: var(--answer);
     stroke-width: calc(var(--u) * var(--stroke-answer));
   }
-  .monge-stage .dot,
-  .monge-stage .arrow {
+  .drawing .dot {
     fill: var(--answer);
     stroke: var(--ink);
     stroke-width: calc(var(--u) * var(--edge-dot));
   }
-  .monge-stage .arrow {
-    stroke-linejoin: round;
-  }
-  .monge-stage .stake {
-    stroke: var(--ink);
-    stroke-width: calc(var(--u) * 4);
-  }
 
-  /* ── The empty book that shows until the graphics chip is ready ── */
-  .book-cover {
-    fill: var(--ink);
-  }
-  .book-page {
+  /* ── Flat stand-ins that show until the graphics chip is ready ── */
+  .drawing .sheet {
     fill: var(--sheet);
   }
-  .book-page.second {
+  .drawing .sheet.second {
     fill: var(--sheet-2);
-  }
-}
-
-/* ── On the dot ── */
-@layer base {
-  .point-stage :is(.crease, .tick) {
-    fill: none;
-    stroke: var(--string);
-    stroke-width: calc(var(--u) * var(--stroke-string));
-  }
-  .point-stage .digit {
-    fill: var(--label);
-    font-family: var(--font-text);
-    font-weight: var(--weight-strong);
-    font-variant-numeric: tabular-nums;
-  }
-  /* The dot as it was drawn, swollen by the zoom. */
-  .point-stage .blot {
-    fill: var(--circle-c);
-    opacity: 0.3;
-  }
-  .point-stage .held-face {
-    fill: var(--circle-b);
-  }
-  .point-stage .held-shade {
-    fill: var(--circle-b-shade);
-  }
-  .point-stage:not(.popup) .held-shade {
-    display: none;
-  }
-  .point-stage .held-rim {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: var(--edge-dot);
-  }
-  .point-stage .exact :is(.held-face, .held-shade) {
-    fill: var(--answer);
-  }
-  .point-stage .needle {
-    fill: var(--answer);
-    stroke: var(--ink);
-    stroke-width: var(--edge-answer);
-    stroke-linejoin: miter;
-  }
-  .point-stage .dot-label {
-    text-anchor: middle;
-    font-size: 17px;
-    stroke-width: 5px;
   }
 }

@@ -1,5 +1,5 @@
 ---
-import { DEMOS } from '../demos/registry';
+import { DEMOS } from '../demos';
 import { link, SITE } from '../site';
 
 interface Props {
@@ -11,23 +11,25 @@ const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
 ---
 
 <header data-quiet={quiet || undefined}>
-  <a class="brand" href={link()}>{SITE.name}</a>
-  <button class="button menu" type="button" popovertarget="demo-menu">Demos</button>
+  <a class="brand" href={link()}>
+    {SITE.name}
+  </a>
+  <button class="button menu" type="button" popovertarget="demo-menu">
+    Demos
+  </button>
   <nav id="demo-menu" popover aria-label="Demos">
     <ul>
-      {
-        DEMOS.map(({ slug, short, ready }) => (
-          <li>
-            {ready ? (
-              <a href={link(`${slug}/`)} aria-current={isCurrent(slug) ? 'page' : undefined}>
-                {short}
-              </a>
-            ) : (
-              <span>{short}, coming next</span>
-            )}
-          </li>
-        ))
-      }
+      {DEMOS.map(({ slug, short, ready }) => (
+        <li>
+          {ready ? (
+            <a href={link(`${slug}/`)} aria-current={isCurrent(slug) ? 'page' : undefined}>
+              {short}
+            </a>
+          ) : (
+            <span>{short}, coming next</span>
+          )}
+        </li>
+      ))}
     </ul>
   </nav>
 </header>
