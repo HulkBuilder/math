@@ -11,3 +11,6 @@ __pycache__/
 # Local design tooling, reinstall with: npx impeccable install --providers=claude --scope=project
 .claude/
 .impeccable/config.local.json
+.impeccable/mocks/
+.impeccable/review/
+skills-lock.json
