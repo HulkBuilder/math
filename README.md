@@ -71,3 +71,7 @@ The project uses TypeScript 7. Astro's checker for `.astro` files only supports 
 ## Credits
 
 Portrait of Gaspard Monge: [Rijksmuseum, RP-P-1911-972](https://commons.wikimedia.org/wiki/File:Portret_van_de_wiskundige_Gaspard_Monge,_graaf_van_P%C3%A9luse_Le_Comte_de_Peluse,_Gaspard_Monge_(titel_op_object)_Leden_van_het_Institut_Royal_de_France_(serietitel)_Iconographie_de_l%27Institut_royal_de_France_(serietitel_,_RP-P-1911-972.jpg) (CC0). Fonts: Dela Gothic One and Atkinson Hyperlegible Next (SIL Open Font License).
+
+## Licence
+
+The code is released under the [MIT License](LICENSE).
