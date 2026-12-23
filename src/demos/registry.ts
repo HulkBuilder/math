@@ -24,6 +24,14 @@ export const DEMOS: readonly Demo[] = [
     ready: true,
   },
   {
+    slug: 'point',
+    name: 'On the dot',
+    short: 'Point',
+    hook: 'How small is a point?',
+    about: 'Put your dot right on a point. Then go ten times closer and see how far off you were.',
+    ready: true,
+  },
+  {
     slug: 'pythagoras',
     name: 'Pythagoras’ theorem',
     short: 'Pythagoras',

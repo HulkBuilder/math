@@ -167,3 +167,51 @@
     fill: var(--sheet-2);
   }
 }
+
+/* ── On the dot ── */
+@layer base {
+  .point-stage :is(.crease, .tick) {
+    fill: none;
+    stroke: var(--string);
+    stroke-width: calc(var(--u) * var(--stroke-string));
+  }
+  .point-stage .digit {
+    fill: var(--label);
+    font-family: var(--font-text);
+    font-weight: var(--weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The dot as it was drawn, swollen by the zoom. */
+  .point-stage .blot {
+    fill: var(--circle-c);
+    opacity: 0.3;
+  }
+  .point-stage .held-face {
+    fill: var(--circle-b);
+  }
+  .point-stage .held-shade {
+    fill: var(--circle-b-shade);
+  }
+  .point-stage:not(.popup) .held-shade {
+    display: none;
+  }
+  .point-stage .held-rim {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: var(--edge-dot);
+  }
+  .point-stage .exact :is(.held-face, .held-shade) {
+    fill: var(--answer);
+  }
+  .point-stage .needle {
+    fill: var(--answer);
+    stroke: var(--ink);
+    stroke-width: var(--edge-answer);
+    stroke-linejoin: miter;
+  }
+  .point-stage .dot-label {
+    text-anchor: middle;
+    font-size: 17px;
+    stroke-width: 5px;
+  }
+}

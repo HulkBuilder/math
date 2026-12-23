@@ -24,7 +24,7 @@ Opened from a shared link or a search, often on a phone or tablet, by touch. Pub
 
 ## Capabilities and Constraints
 
-- Live demo: Monge's theorem. Next: Pythagoras' theorem, showing how the squares fit together. More will follow, listed in the header menu.
+- Live demos: Monge's theorem, and On the dot (what a point is, and what exact means). Next: Pythagoras' theorem, showing how the squares fit together. More will follow, listed in the header menu.
 - Monge demo: draw three circles, wrap each pair, join the dots, then drag circles, dots or the line. One size slider each for Circle A, Circle B and Circle C. Three looks: a 3D pop-up book, kites for the youngest, and plain lines on graph paper. An information section about Gaspard Monge.
 - Fully static Astro 7 site with TypeScript 7. No server. All drawing runs on the visitor's own device, using WebGPU with WebGL 2 as fallback.
 - Python (managed by uv) proves the theorems and writes reference answers for the tests. It does not run on the site.

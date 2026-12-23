@@ -1,0 +1,64 @@
+---
+import { link } from '../../site';
+---
+
+<section class="band cobalt" id="proof">
+  <div class="inner">
+    <h2>A drawing cannot prove it</h2>
+    <div class="columns">
+      <div>
+        <p>
+          The dot from a sharp pencil is millions of atoms wide, so it covers more points than anyone could count. A drawing, a ruler or a
+          computer can show that something is very close. Only a reason can show that it is on the dot.
+        </p>
+        <p>
+          Look at <a href={link('monge/')}>Monge’s theorem</a>. The page measures how far the third dot is off the line and shows 0.00000.
+          That still only means “very close”. <a href={link('monge/#why')}>The reason underneath it</a> is what makes it exactly zero.
+        </p>
+      </div>
+      <div>
+        <h3>Why no decimal is exactly ⅓</h3>
+        <p>
+          A decimal that stops after <i>n</i> digits is a whole number divided by 10<sup><i>n</i></sup>. To equal ⅓, that whole number times 3
+          would have to be 10<sup><i>n</i></sup>. But 10, 100, 1000 and so on always leave 1 when you divide them by 3.
+        </p>
+        <h3>Why no fraction is exactly √2</h3>
+        <p>
+          Suppose √2 = <i>a</i>/<i>b</i>, made as simple as it can be. Then <i>a</i>² = 2<i>b</i>², so <i>a</i> is even. Write it as 2<i>c</i>,
+          and you get <i>b</i>² = 2<i>c</i>², so <i>b</i> is even too. Then the fraction could have been made simpler, which it could not.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="inner">
+    <h2>“A point is that which has no part.”</h2>
+    <p class="source">
+      This is the first sentence of Euclid’s <i>Elements</i>, a geometry book written in Greek around 300 BC.{' '}
+      <a href="https://mathcs.clarku.edu/~djoyce/elements/bookI/defI1.html">Read it with notes</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .columns {
+    display: grid;
+    gap: var(--space-4) var(--space-6);
+    margin-block-start: var(--space-4);
+  }
+  p {
+    max-inline-size: var(--measure);
+  }
+  p + p,
+  p + h3,
+  .source {
+    margin-block-start: var(--space-3);
+  }
+  @media (min-width: 60rem) {
+    .columns {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

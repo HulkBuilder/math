@@ -1,6 +1,7 @@
 ---
 import { CIRCLE_IDS, PAIR_IDS, PAIR_MEMBERS } from '../../demos/monge/geometry';
 import { MAX_RADIUS, MIN_RADIUS, RADIUS_STEP } from '../../demos/monge/scenes';
+import '../../styles/lab.css';
 import '../../styles/stage.css';
 import Looks from '../Looks.astro';
 ---
@@ -84,39 +85,6 @@ import Looks from '../Looks.astro';
 </script>
 
 <style>
-  .lab {
-    scroll-margin-block-start: var(--bar);
-  }
-  .intro {
-    padding: 0 var(--gutter-end) var(--space-3) var(--gutter-start);
-  }
-  .panel {
-    background: var(--panel);
-    transition: background-color var(--calm) var(--ease-out);
-  }
-  .intro p {
-    margin-block-start: var(--space-1);
-  }
-
-  /* ── Stage ─────────────────────────────────────────── */
-  .stage {
-    /* Stays put while the sliders scroll beneath it. */
-    position: sticky;
-    inset-block-start: var(--bar);
-    z-index: 1;
-    block-size: clamp(17rem, 48svh, 60rem);
-  }
-  .tools {
-    position: absolute;
-    z-index: 1;
-    inset: var(--space-2) var(--gutter-end) auto var(--gutter-start);
-    display: flex;
-    justify-content: space-between;
-    pointer-events: none;
-  }
-  .tools > :global(*) {
-    pointer-events: auto;
-  }
   .zoom {
     display: flex;
   }
@@ -133,38 +101,7 @@ import Looks from '../Looks.astro';
       display: none;
     }
   }
-  .engine {
-    position: absolute;
-    inset: auto auto var(--space-2) var(--gutter-start);
-    font-size: var(--size-small);
-    pointer-events: none;
-  }
-  /* On an upright phone the book needs that room. */
-  @media (max-width: 43.99rem) and (orientation: portrait) {
-    .engine {
-      display: none;
-    }
-  }
 
-  /* ── Panel ─────────────────────────────────────────── */
-  .panel {
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
-    padding: var(--space-3) var(--gutter-end) var(--space-5) var(--gutter-start);
-  }
-  .prompt {
-    /* Room for the longest message, so the sliders do not jump about. */
-    min-block-size: 6.8rem;
-  }
-  .prompt h2 {
-    font-size: 1.35rem;
-  }
-  .prompt p {
-    max-inline-size: 60ch;
-    margin-block-start: var(--space-2);
-    line-height: 1.45;
-  }
   .slots {
     display: grid;
     gap: var(--space-1);
@@ -203,75 +140,13 @@ import Looks from '../Looks.astro';
   .place {
     justify-self: start;
   }
-  .slider {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    line-height: 1.2;
-  }
-  .slider label {
-    font-weight: var(--weight-strong);
-  }
-  output {
-    font-variant-numeric: tabular-nums;
-  }
-  /* An ink track, filled up to the thumb. The thumb is the circle itself. */
-  input[type='range'] {
-    --thumb: 1.75rem;
-    --at: calc(var(--thumb) / 2 + var(--fill, 0.4) * (100% - var(--thumb)));
-    grid-column: 1 / -1;
-    inline-size: 100%;
-    block-size: 2.4rem;
-    margin: 0;
-    appearance: none;
-    background:
-      linear-gradient(var(--ink) 0 0) 0 / var(--at) 0.45rem no-repeat,
-      linear-gradient(var(--track) 0 0) center / 100% 0.45rem no-repeat;
-    background-position-y: center;
-    cursor: grab;
-    touch-action: pan-y;
-  }
-  input[type='range']:active {
-    cursor: grabbing;
-  }
-  input[type='range']::-webkit-slider-thumb {
-    appearance: none;
-    inline-size: var(--thumb);
-    block-size: var(--thumb);
-    border: 0.19rem solid var(--ink);
-    border-radius: 50%;
-    background: var(--c);
-  }
-  input[type='range']::-moz-range-thumb {
-    box-sizing: border-box;
-    inline-size: var(--thumb);
-    block-size: var(--thumb);
-    border: 0.19rem solid var(--ink);
-    border-radius: 50%;
-    background: var(--c);
-  }
-
-  .wraps,
-  .actions {
+  .wraps {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
   }
   .wraps .button {
     flex: 1;
-  }
-  .gap {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 var(--space-3);
-    padding: var(--space-3);
-    background: var(--ink);
-    color: var(--white);
-  }
-  .gap strong {
-    color: var(--answer);
-    font-variant-numeric: tabular-nums;
   }
   .lab:not([data-step='wrap']) .wraps,
   .lab:not([data-step='play']) .gap,
@@ -285,80 +160,18 @@ import Looks from '../Looks.astro';
   :global(:root:not([data-look='popup'])) .sheet {
     display: none;
   }
-  .jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-4);
-  }
-  .jump a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--touch);
-  }
 
   /* Tall tablets: the three sliders sit side by side under the drawing. */
   @media (min-width: 40rem) and (orientation: portrait) {
-    .stage {
-      block-size: 60svh;
-    }
     .slots {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--space-4);
-    }
-    .prompt {
-      min-block-size: 4.6rem;
-    }
-  }
-
-  /* Laptops, desktops, and phones turned sideways: drawing left, sliders right. */
-  @media (min-width: 40rem) and (orientation: landscape) {
-    .lab {
-      display: grid;
-      grid-template:
-        'stage intro' auto
-        'stage panel' 1fr / minmax(0, 1fr) clamp(17.5rem, 26vw, 25rem);
-      min-block-size: calc(100svh - var(--bar));
-    }
-    .stage {
-      grid-area: stage;
-      block-size: calc(100svh - var(--bar));
-    }
-    .tools {
-      inset-inline-end: 0;
-    }
-    .intro {
-      grid-area: intro;
-      background: var(--panel);
-      transition: background-color var(--calm) var(--ease-out);
-      padding: var(--space-3) var(--gutter-end) 0 var(--space-5);
-    }
-    .panel {
-      grid-area: panel;
-      gap: var(--space-3);
-      padding: var(--space-4) var(--gutter-end) var(--space-4) var(--space-5);
-    }
-    .prompt {
-      min-block-size: 9.6rem;
     }
   }
   /* Phones: once there is something to play with, the sliders come first. */
   @media (max-width: 39.99rem), (orientation: landscape) and (max-height: 30rem) {
     [data-step='play'] .slots {
       order: -1;
-    }
-  }
-  @media (orientation: landscape) and (max-height: 30rem) {
-    .intro {
-      padding-block-start: 0;
-    }
-    .intro p {
-      display: none;
-    }
-    .panel {
-      padding-block: var(--space-2) var(--space-3);
-    }
-    .prompt {
-      min-block-size: 0;
     }
   }
 </style>

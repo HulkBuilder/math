@@ -1,7 +1,7 @@
+import { wireLooks } from '../../lib/looks';
 import { prefersReducedMotion } from '../../lib/tween';
 import { Board, isComplete, type Step } from './board';
 import { CIRCLE_IDS, mapOf, PAIR_IDS, PAIR_MEMBERS, type PairId } from './geometry';
-import { wireLooks } from './looks';
 import { isSceneName, MAX_RADIUS, MIN_RADIUS, randomCircles } from './scenes';
 
 function find<T extends Element>(root: ParentNode, selector: string): T {

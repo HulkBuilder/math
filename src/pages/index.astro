@@ -1,6 +1,7 @@
 ---
 import Looks from '../components/Looks.astro';
 import Figure from '../components/monge/Figure.astro';
+import Point from '../components/point/Figure.astro';
 import Squares from '../components/Squares.astro';
 import Word from '../components/Word.astro';
 import { scene } from '../demos/monge/scenes';
@@ -36,7 +37,11 @@ import '../styles/stage.css';
                 <p>{about}</p>
                 {!ready && <p>Coming next.</p>}
               </div>
-              <div class="picture">{slug === 'monge' ? <Figure circles={scene('example', true)} label="" /> : <Squares />}</div>
+              <div class="picture">
+                {slug === 'monge' && <Figure circles={scene('example', true)} label="" />}
+                {slug === 'point' && <Point />}
+                {slug === 'pythagoras' && <Squares />}
+              </div>
             </li>
           ))
         }

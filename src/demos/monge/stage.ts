@@ -1,3 +1,4 @@
+export { make, set, show } from '../../lib/svg';
 import type { Size } from './camera';
 import type { Circle, CircleId, Circles, Monge, MongeLine, PairId, Vec } from './geometry';
 
@@ -54,29 +55,6 @@ export interface Stage {
   show(): void;
   hide(): void;
 }
-
-type Attributes = Record<string, string | number>;
-
-export function set(element: Element, attributes: Attributes): void {
-  for (const [name, value] of Object.entries(attributes)) {
-    element.setAttribute(name, typeof value === 'number' ? value.toFixed(2) : value);
-  }
-}
-
-export function make<K extends keyof SVGElementTagNameMap>(
-  tag: K,
-  parent: Element,
-  attributes: Attributes = {},
-): SVGElementTagNameMap[K] {
-  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  set(element, attributes);
-  parent.append(element);
-  return element;
-}
-
-export const show = (element: SVGElement, visible: boolean): void => {
-  element.style.display = visible ? '' : 'none';
-};
 
 export const paint = (id: CircleId): string =>
   `--c: var(--circle-${id.toLowerCase()}); --c2: var(--circle-${id.toLowerCase()}-shade)`;

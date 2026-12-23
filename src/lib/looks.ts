@@ -1,5 +1,9 @@
-import { LOOKS, type Look } from '../../lib/look';
-import type { Board } from './board';
+import { LOOKS, type Look } from './look';
+
+interface Board {
+  readonly look: Look;
+  setLook(look: Look): void;
+}
 
 /** Wire up the material switch that sits on the stage. */
 export function wireLooks(root: HTMLElement, board: Board): () => void {

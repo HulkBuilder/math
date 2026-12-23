@@ -1,0 +1,203 @@
+/* The top of every demo page: a stage with the drawing, and a panel beside or under it. */
+@layer base {
+  .lab {
+    scroll-margin-block-start: var(--bar);
+  }
+  .lab > .intro {
+    padding: 0 var(--gutter-end) var(--space-3) var(--gutter-start);
+  }
+  .lab > :is(.intro, .panel) {
+    background: var(--panel);
+    transition: background-color var(--calm) var(--ease-out);
+  }
+  .lab > .intro p {
+    margin-block-start: var(--space-1);
+  }
+
+  /* ── Stage ─────────────────────────────────────────── */
+  .lab > .stage {
+    /* Stays put while the panel scrolls beneath it. */
+    position: sticky;
+    inset-block-start: var(--bar);
+    z-index: 1;
+    block-size: clamp(17rem, 48svh, 60rem);
+  }
+  .lab .tools {
+    position: absolute;
+    z-index: 1;
+    inset: var(--space-2) var(--gutter-end) auto var(--gutter-start);
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .lab .tools > * {
+    pointer-events: auto;
+  }
+  .lab .engine {
+    position: absolute;
+    inset: auto auto var(--space-2) calc(var(--gutter-start) - var(--space-2));
+    padding: 0 var(--space-2);
+    background: var(--stage-ground, var(--ground));
+    font-size: var(--size-small);
+    pointer-events: none;
+  }
+  .lab .engine:empty {
+    display: none;
+  }
+  /* An upright phone needs that room for the drawing. */
+  @media (max-width: 43.99rem) and (orientation: portrait) {
+    .lab .engine {
+      display: none;
+    }
+  }
+
+  /* ── Panel ─────────────────────────────────────────── */
+  .lab > .panel {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding: var(--space-3) var(--gutter-end) var(--space-5) var(--gutter-start);
+  }
+  .lab .prompt {
+    /* Room for the longest message, so nothing below it jumps about. */
+    min-block-size: 6.8rem;
+  }
+  .lab .prompt h2 {
+    font-size: 1.35rem;
+  }
+  .lab .prompt p {
+    max-inline-size: 60ch;
+    margin-block-start: var(--space-2);
+    line-height: 1.45;
+  }
+  .lab .slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    line-height: 1.2;
+  }
+  .lab .slider label {
+    font-weight: var(--weight-strong);
+  }
+  .lab output {
+    font-variant-numeric: tabular-nums;
+  }
+  /* An ink track, filled up to the thumb. The thumb is a circle in its own colour, --c. */
+  .lab input[type='range'] {
+    --thumb: 1.75rem;
+    --at: calc(var(--thumb) / 2 + var(--fill, 0.4) * (100% - var(--thumb)));
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    block-size: 2.4rem;
+    margin: 0;
+    appearance: none;
+    background:
+      linear-gradient(var(--ink) 0 0) 0 / var(--at) 0.45rem no-repeat,
+      linear-gradient(var(--track) 0 0) center / 100% 0.45rem no-repeat;
+    background-position-y: center;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .lab input[type='range']:active {
+    cursor: grabbing;
+  }
+  .lab input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 0.19rem solid var(--ink);
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .lab input[type='range']::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 0.19rem solid var(--ink);
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .lab .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  /* A measurement: the number is the answer, so it is yellow. */
+  .lab .gap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+    padding: var(--space-3);
+    background: var(--ink);
+    color: var(--white);
+  }
+  .lab .gap strong {
+    color: var(--answer);
+    font-variant-numeric: tabular-nums;
+  }
+  .lab .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+  }
+  .lab .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch);
+  }
+
+  /* Tall tablets give the drawing more of the height. */
+  @media (min-width: 40rem) and (orientation: portrait) {
+    .lab > .stage {
+      block-size: 60svh;
+    }
+    .lab .prompt {
+      min-block-size: 4.6rem;
+    }
+  }
+
+  /* Laptops, desktops, and phones turned sideways: drawing left, panel right. */
+  @media (min-width: 40rem) and (orientation: landscape) {
+    .lab {
+      display: grid;
+      grid-template:
+        'stage intro' auto
+        'stage panel' 1fr / minmax(0, 1fr) clamp(17.5rem, 26vw, 25rem);
+      min-block-size: calc(100svh - var(--bar));
+    }
+    .lab > .stage {
+      grid-area: stage;
+      block-size: calc(100svh - var(--bar));
+    }
+    .lab .tools {
+      inset-inline-end: 0;
+    }
+    .lab > .intro {
+      grid-area: intro;
+      padding: var(--space-3) var(--gutter-end) 0 var(--space-5);
+    }
+    .lab > .panel {
+      grid-area: panel;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--gutter-end) var(--space-4) var(--space-5);
+    }
+    .lab .prompt {
+      min-block-size: 9.6rem;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .lab > .intro {
+      padding-block-start: 0;
+    }
+    .lab > .intro p {
+      display: none;
+    }
+    .lab > .panel {
+      padding-block: var(--space-2) var(--space-3);
+    }
+    .lab .prompt {
+      min-block-size: 0;
+    }
+  }
+}
