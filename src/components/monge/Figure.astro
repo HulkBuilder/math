@@ -1,0 +1,49 @@
+---
+/** A still picture of three circles, their lines and dots, drawn at build time. */
+import { boxAround, include } from '../../demos/monge/camera';
+import { add, CIRCLE_IDS, type Circles, PAIR_IDS, scale, solveMonge, sub } from '../../demos/monge/geometry';
+
+interface Props {
+  circles: Circles;
+  label: string;
+}
+const { circles, label } = Astro.props;
+const { wraps, line } = solveMonge(circles);
+const ids = [...CIRCLE_IDS].sort((a, b) => circles[b].r - circles[a].r);
+let box = boxAround(ids.map((id) => circles[id]));
+for (const id of PAIR_IDS) {
+  const { point } = wraps[id];
+  if (point && Math.hypot(point.x, point.y) < 16) box = include(box, point);
+}
+const pad = 1.4;
+const width = box.right - box.left + pad * 2;
+const height = box.bottom - box.top + pad * 2;
+const n = (value: number) => value.toFixed(3);
+const segments = PAIR_IDS.flatMap((id) => {
+  const { tangents, point, direction } = wraps[id];
+  if (!tangents) return point ? [[circles[wraps[id].larger], point] as const] : [];
+  return tangents.map(({ onLarger, onSmaller }) =>
+    point
+      ? ([onLarger, point] as const)
+      : ([sub(onLarger, scale(direction, 40)), add(onSmaller, scale(direction, 40))] as const),
+  );
+});
+---
+
+<svg viewBox={`${n(box.left - pad)} ${n(box.top - pad)} ${n(width)} ${n(height)}`} role="img" aria-label={label}>
+  {ids.map((id) => <circle cx={n(circles[id].x)} cy={n(circles[id].y)} r={n(circles[id].r)} fill={`var(--circle-${id.toLowerCase()})`} />)}
+  {segments.map(([a, b]) => <line x1={n(a.x)} y1={n(a.y)} x2={n(b.x)} y2={n(b.y)} stroke="#fff" stroke-width="0.09" />)}
+  {
+    line && (
+      <line
+        x1={n(line.through.x - line.direction.x * 60)}
+        y1={n(line.through.y - line.direction.y * 60)}
+        x2={n(line.through.x + line.direction.x * 60)}
+        y2={n(line.through.y + line.direction.y * 60)}
+        stroke="var(--gold)"
+        stroke-width="0.22"
+      />
+    )
+  }
+  {PAIR_IDS.map((id) => wraps[id].point && <circle cx={n(wraps[id].point.x)} cy={n(wraps[id].point.y)} r="0.42" fill="var(--gold)" />)}
+</svg>

@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/gaspard-monge.jpg';
+
+const life = [
+  ['1746', 'Born on 9 May in Beaune, France. His father is a merchant.'],
+  ['1764', 'Draws a large plan of his home town. An officer admires it and recommends him to the military engineering school at Mézières.'],
+  ['1765', 'Starts there as a draughtsman. About a year later he has to plan a fort that enemy guns cannot see into. Others work this out with long sums. Monge draws the answer.'],
+  ['1794', 'Helps to set up the school that becomes the École Polytechnique, and teaches there.'],
+  ['1798', 'Travels to Egypt with Napoleon and becomes president of the new science institute in Cairo.'],
+  ['1799', 'His lectures are published as a book, Géométrie descriptive.'],
+  ['1816', 'Napoleon has fallen, and Monge is expelled from the Institut de France.'],
+  ['1818', 'Dies in Paris on 28 July. Today his name is one of the 72 on the Eiffel Tower.'],
+] as const;
+---
+
+<section class="band coral" id="about">
+  <div class="inner">
+    <div class="lead">
+      <figure>
+        <Image
+          src={portrait}
+          alt="Print of Gaspard Monge as an older man with curly hair, a high collar and a dark coat."
+          widths={[400, 800, 1200, 1500]}
+          sizes="(min-width: 50rem) 38vw, 92vw"
+        />
+        <figcaption>Print from 1820, <a href="https://commons.wikimedia.org/wiki/File:Portret_van_de_wiskundige_Gaspard_Monge,_graaf_van_P%C3%A9luse_Le_Comte_de_Peluse,_Gaspard_Monge_(titel_op_object)_Leden_van_het_Institut_Royal_de_France_(serietitel)_Iconographie_de_l%27Institut_royal_de_France_(serietitel_,_RP-P-1911-972.jpg">Rijksmuseum</a></figcaption>
+      </figure>
+      <div>
+        <h2>Gaspard Monge, who saw solid shapes in flat drawings</h2>
+        <p>
+          Monge was a French mathematician who lived from 1746 to 1818. He worked out how to show a solid object exactly on flat paper, using two views at right angles. This is called descriptive geometry, and the technical drawings that engineers use today grew out of it.
+        </p>
+        <p>
+          The theorem on this page carries his name, and it rewards his way of thinking. It looks like a puzzle about flat circles, but it becomes easy once you picture it as solid shapes standing on a floor.
+        </p>
+      </div>
+    </div>
+
+    <dl>
+      {
+        life.map(([year, event]) => (
+          <div>
+            <dt>{year}</dt>
+            <dd>{event}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <ul class="sources" aria-label="Read more">
+      <li><a href="https://mathshistory.st-andrews.ac.uk/Biographies/Monge/">His life at MacTutor</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Gaspard_Monge">His life on Wikipedia</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Monge%27s_theorem">The theorem on Wikipedia</a></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .coral {
+    background: var(--circle-a);
+    color: var(--on-circle);
+  }
+  a {
+    color: inherit;
+  }
+  .lead {
+    display: grid;
+    gap: 1.8rem clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  @media (min-width: 50rem) {
+    .lead {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+  }
+  figure {
+    margin: 0;
+  }
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    mix-blend-mode: multiply;
+  }
+  figcaption {
+    margin-block-start: 0.4rem;
+    font-size: 0.95rem;
+  }
+  .lead p {
+    margin: 1rem 0 0;
+    font-size: 1.15rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.8rem 2.2rem;
+    margin: clamp(2rem, 5vw, 3.5rem) 0 0;
+  }
+  dt {
+    font: 600 1.7rem/1.1 var(--font-display);
+  }
+  dd {
+    margin: 0.3rem 0 0;
+  }
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sources a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+</style>

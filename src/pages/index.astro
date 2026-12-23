@@ -1,0 +1,135 @@
+---
+import Figure from '../components/monge/Figure.astro';
+import Squares from '../components/Squares.astro';
+import { scene } from '../demos/monge/scenes';
+import { DEMOS } from '../demos/registry';
+import Base from '../layouts/Base.astro';
+import { link } from '../site';
+import '../styles/stage.css';
+---
+
+<Base>
+  <section class="hero blueprint">
+    <div class="words">
+      <h1>Geometry you can push around</h1>
+      <p>Draw it, drag it, try to break it. The rules hold every time, and you can find out why.</p>
+      <a class="button primary" href={link('monge/')}>Draw three circles</a>
+    </div>
+    <svg class="monge-stage" data-preview role="img" aria-label="Three drifting circles. The gold line through their three dots always stays straight."></svg>
+  </section>
+
+  <section class="band">
+    <div class="inner">
+      <h2>Demos</h2>
+      <ul>
+        {
+          DEMOS.map(({ slug, name, hook, about, ready }) => (
+            <li>
+              <div class="picture">
+                {slug === 'monge' ? <Figure circles={scene('example', true)} label="" /> : <Squares />}
+              </div>
+              <h3>{ready ? <a href={link(`${slug}/`)}>{hook}</a> : hook}</h3>
+              <p>
+                <strong>{name}.</strong> {about}
+              </p>
+              {!ready && <p class="next">Coming next</p>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { startPreview } from '../demos/monge/preview';
+
+  const preview = document.querySelector<SVGSVGElement>('[data-preview]');
+  if (preview) startPreview(preview);
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    background: var(--blueprint);
+    color: #fff;
+    overflow: hidden;
+  }
+  .words {
+    position: relative;
+    z-index: 1;
+    padding: clamp(1.8rem, 5vw, 4rem) var(--gutter-end) 1.2rem var(--gutter-start);
+  }
+  h1 {
+    max-inline-size: 11ch;
+    font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5.2rem);
+    line-height: 1;
+  }
+  .words p {
+    max-inline-size: 34ch;
+    margin: 1rem 0 1.4rem;
+    font-size: 1.2rem;
+    line-height: 1.45;
+  }
+  .hero .monge-stage {
+    inline-size: 100%;
+    block-size: clamp(17rem, 46svh, 40rem);
+  }
+  /* Wide screens: the words lie on the grid, and the picture keeps to the right of them. */
+  @media (min-width: 40rem) and (orientation: landscape) {
+    .hero {
+      align-items: center;
+      min-block-size: clamp(17rem, calc(90svh - var(--header)), 90rem);
+    }
+    .words {
+      inline-size: 38%;
+      padding-inline-end: 0;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 0.4rem + 4.4vw, 5.2rem);
+    }
+    .hero .monge-stage {
+      position: absolute;
+      inset: 0;
+      block-size: 100%;
+    }
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 2.4rem;
+    margin: 1.8rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+  }
+  .picture {
+    margin-block-end: 1.1rem;
+    border-radius: 0.9rem;
+    background: var(--blueprint);
+    overflow: hidden;
+  }
+  .picture :global(svg) {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+  }
+  h3 {
+    font-size: 1.6rem;
+  }
+  /* The whole card is the link. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  li p {
+    margin: 0.4rem 0 0;
+  }
+  .next {
+    color: var(--quiet);
+  }
+</style>

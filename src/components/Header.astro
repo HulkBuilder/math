@@ -1,0 +1,148 @@
+---
+import { DEMOS } from '../demos/registry';
+import { link, SITE } from '../site';
+
+const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
+---
+
+<header>
+  <a class="brand" href={link()}>
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="11" cy="21" r="7"></circle>
+      <circle cx="24" cy="20" r="4"></circle>
+      <path d="M2 11 30 4"></path>
+    </svg>
+    {SITE.name}
+  </a>
+  <button class="menu" type="button" popovertarget="demo-menu">Demos</button>
+  <nav id="demo-menu" popover aria-label="Demos">
+    <ul>
+      {
+        DEMOS.map(({ slug, name, ready }) => (
+          <li>
+            {ready ? (
+              <a href={link(`${slug}/`)} aria-current={isCurrent(slug) ? 'page' : undefined}>
+                {name}
+              </a>
+            ) : (
+              <span>
+                {name} <small>soon</small>
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    block-size: var(--header);
+    padding-inline: var(--gutter-start) var(--gutter-end);
+    background: var(--blueprint-deep);
+    color: #fff;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 2.75rem;
+    font: 600 1.3rem/1 var(--font-display);
+    color: inherit;
+    text-decoration: none;
+  }
+  .brand svg {
+    inline-size: 1.9rem;
+    fill: var(--circle-b);
+  }
+  .brand circle:first-child {
+    fill: var(--circle-a);
+  }
+  .brand path {
+    stroke: var(--gold);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li > * {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.9rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  a[aria-current] {
+    text-decoration: underline var(--gold) 0.18rem;
+    text-underline-offset: 0.45rem;
+  }
+  li a:hover {
+    text-decoration: underline 0.12rem;
+    text-underline-offset: 0.45rem;
+  }
+  li span {
+    color: #b9cdf7;
+  }
+  small {
+    padding: 0.1rem 0.5rem;
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 0.14);
+    font-size: 0.8rem;
+  }
+  .menu {
+    display: none;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: rgb(255 255 255 / 0.14);
+    color: inherit;
+    font: 600 1rem/1 var(--font-body);
+  }
+
+  /* Wide screens show the menu in the bar, so the popover is just a row. */
+  @media (min-width: 44rem) {
+    nav {
+      display: block;
+      position: static;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      overflow: visible;
+    }
+  }
+  @media (max-width: 43.99rem) {
+    .menu {
+      display: block;
+    }
+    nav {
+      inset: calc(var(--header) + 0.5rem) var(--gutter-end) auto auto;
+      margin: 0;
+      padding: 0.5rem;
+      border: 0;
+      border-radius: 0.9rem;
+      background: var(--blueprint-deep);
+      color: #fff;
+      box-shadow: 0 0.6rem 2rem rgb(4 14 40 / 0.45);
+    }
+    ul {
+      flex-direction: column;
+    }
+  }
+</style>

@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": ["astro/client", "node"]
+  },
+  "include": [".astro/types.d.ts", "src", "tests", "*.config.ts"],
+  "exclude": ["dist"]
+}

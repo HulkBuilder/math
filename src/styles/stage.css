@@ -1,0 +1,110 @@
+/* The SVG drawing. Its parts are created in script, so these rules are global.
+   --u keeps strokes in step with the text size on large screens. */
+.monge-stage {
+  --u: 0.0625rem;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.monge-stage[role='group'] {
+  touch-action: none;
+}
+[data-step='draw'] .monge-stage {
+  cursor: crosshair;
+}
+.monge-stage[data-over='circle'],
+.monge-stage[data-over='dot'],
+.monge-stage[data-over='line'] {
+  cursor: grab;
+}
+.monge-stage[data-over='handle'] {
+  cursor: nwse-resize;
+}
+.monge-stage:active {
+  cursor: grabbing;
+}
+
+.monge-stage .grid-line {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.13;
+  stroke-width: calc(var(--u) * 1);
+}
+.monge-stage .face {
+  fill: var(--c);
+}
+.monge-stage .halo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: calc(var(--u) * 3);
+}
+.monge-stage text {
+  font-family: var(--font-display);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.monge-stage .letter {
+  font-weight: 600;
+  fill: var(--on-circle);
+}
+.monge-stage .tangents {
+  stroke-width: calc(var(--u) * 3);
+  stroke-linecap: round;
+}
+.monge-stage .axis {
+  stroke-dasharray: calc(var(--u) * 7) calc(var(--u) * 8);
+}
+.monge-stage .gold {
+  stroke: var(--gold);
+  stroke-width: calc(var(--u) * 5);
+  stroke-linecap: round;
+}
+.monge-stage .ruler {
+  stroke-width: calc(var(--u) * 4);
+}
+.monge-stage .dot-ring {
+  fill: var(--blueprint);
+  stroke: var(--gold);
+  stroke-width: calc(var(--u) * 4);
+}
+.monge-stage .dot-core {
+  fill: var(--gold);
+}
+.monge-stage .dot-label {
+  fill: #fff;
+  font-size: calc(var(--u) * 18);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--blueprint);
+  stroke-width: calc(var(--u) * 5);
+  stroke-linejoin: round;
+}
+.monge-stage .arrow path {
+  fill: var(--gold);
+}
+.monge-stage .handle {
+  fill: #fff;
+  stroke: var(--on-circle);
+  stroke-width: calc(var(--u) * 2.5);
+}
+.monge-stage .ghost circle {
+  fill: var(--c);
+  fill-opacity: 0.14;
+  stroke: var(--c);
+  stroke-width: calc(var(--u) * 3);
+  stroke-dasharray: calc(var(--u) * 9) calc(var(--u) * 9);
+}
+.monge-stage .ghost .letter {
+  fill: var(--c);
+}
+.monge-stage .target {
+  fill: transparent;
+  outline: none;
+}
+.monge-stage .target:focus-visible {
+  stroke: var(--gold);
+  stroke-width: calc(var(--u) * 4);
+}

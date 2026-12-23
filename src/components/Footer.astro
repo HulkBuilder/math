@@ -1,0 +1,21 @@
+---
+import { SITE } from '../site';
+---
+
+<footer>
+  <p>Made for curious people of any age. <a href={SITE.source}>See the source code</a></p>
+</footer>
+
+<style>
+  footer {
+    padding: 2rem var(--gutter-end) max(2rem, env(safe-area-inset-bottom)) var(--gutter-start);
+    background: var(--blueprint-deep);
+    color: #fff;
+  }
+  p {
+    margin: 0;
+  }
+  a {
+    color: inherit;
+  }
+</style>

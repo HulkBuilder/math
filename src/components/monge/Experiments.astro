@@ -1,0 +1,78 @@
+---
+import { scene, type SceneName } from '../../demos/monge/scenes';
+import Figure from './Figure.astro';
+
+const experiments: { name: SceneName; title: string; question: string; label: string }[] = [
+  {
+    name: 'one-spot',
+    title: 'Stack them like ice cream',
+    question: 'Put three circles in a row, each one bigger than the last. Can all six lines meet in one spot?',
+    label: 'Three circles in a row, all touching the same two lines, which meet at one gold dot.',
+  },
+  {
+    name: 'same-size',
+    title: 'Make two the same size',
+    question: 'Their lines turn into railway tracks and never meet. What does the gold line do now?',
+    label: 'Two equal circles between parallel lines, with the gold line running in the same direction.',
+  },
+  {
+    name: 'nested',
+    title: 'Hide one inside another',
+    question: 'No straight line can hug both of them from outside. Does the rule survive?',
+    label: 'A small circle inside a large one, with their gold dot still on the line.',
+  },
+];
+---
+
+<section class="band">
+  <div class="inner">
+    <h2>Try to trick it</h2>
+    <ul>
+      {
+        experiments.map(({ name, title, question, label }) => (
+          <li>
+            <div class="picture">
+              <Figure circles={scene(name, true)} label={label} />
+            </div>
+            <h3>{title}</h3>
+            <p>{question}</p>
+            <button type="button" class="button" data-scene={name}>
+              Set it up
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2.2rem;
+    margin: 1.8rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    justify-items: start;
+  }
+  .picture {
+    inline-size: 100%;
+    margin-block-end: 1rem;
+    border-radius: 0.9rem;
+    background: var(--blueprint);
+    overflow: hidden;
+  }
+  .picture :global(svg) {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+  }
+  p {
+    margin: 0.4rem 0 1rem;
+  }
+</style>

@@ -1,0 +1,418 @@
+---
+import { CIRCLE_IDS, PAIR_IDS, PAIR_MEMBERS } from '../../demos/monge/geometry';
+import { MAX_RADIUS, MIN_RADIUS, RADIUS_STEP } from '../../demos/monge/scenes';
+import '../../styles/stage.css';
+---
+
+<section class="lab blueprint" id="lab" data-monge data-step="draw">
+  <div class="intro">
+    <h1>Monge’s theorem</h1>
+    <p>Three circles, three dots, one straight line.</p>
+  </div>
+
+  <div class="stage" data-stage data-view="flat">
+    <svg data-flat class="monge-stage" role="group" aria-label="Drawing grid"></svg>
+    <div class="solid" data-solid></div>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-show="flat" aria-pressed="true">Flat</button>
+      <button type="button" data-show="solid" aria-pressed="false">3D</button>
+    </div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" data-action="zoom-out" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>
+      </button>
+      <button type="button" data-action="zoom-in" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"></path></svg>
+      </button>
+      <button type="button" data-action="fit" aria-label="Fit everything in view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path></svg>
+      </button>
+    </div>
+    <p class="engine" data-gpu></p>
+  </div>
+
+  <div class="panel">
+    <div class="prompt" aria-live="polite">
+      <h2 data-prompt-title>Draw circle A</h2>
+      <p data-prompt-body>Press and drag on the grid to draw it, or just tap.</p>
+    </div>
+
+    <div class="slots">
+      {
+        CIRCLE_IDS.map((id) => (
+          <div class="slot" data-slot={id} data-empty="true" style={`--c: var(--circle-${id.toLowerCase()})`}>
+            <button type="button" class="pick" data-pick aria-label={`Select circle ${id}`}>
+              {id}
+            </button>
+            <div class="slider">
+              <label for={`radius-${id}`}>Circle {id}</label>
+              <output for={`radius-${id}`} />
+              <input id={`radius-${id}`} type="range" min={MIN_RADIUS} max={MAX_RADIUS} step={RADIUS_STEP} value="2" />
+            </div>
+            <button type="button" class="place" data-place>
+              Place circle {id}
+            </button>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="wraps" role="group" aria-label="Wrap a pair of circles">
+      {
+        PAIR_IDS.map((id) => (
+          <button type="button" class="button" data-wrap={id}>
+            {PAIR_MEMBERS[id].join(' + ')}
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="gap">
+      <span>Third dot is off the line by</span>
+      <strong data-gap>0.00000 squares</strong>
+    </p>
+
+    <div class="actions">
+      <button type="button" class="button primary" data-action="line" data-for="line">Draw the line</button>
+      <button type="button" class="button" data-action="random" data-for="draw play">Random circles</button>
+      <button type="button" class="button" data-action="finish" data-for="draw wrap line">Skip to the end</button>
+      <button type="button" class="button" data-action="reset" data-for="wrap line play">Start over</button>
+    </div>
+
+    <p class="jump"><a href="#why">Why it works</a> <a href="#about">Who was Monge?</a></p>
+  </div>
+</section>
+
+<script>
+  import { startMonge } from '../../demos/monge/main';
+
+  const lab = document.querySelector<HTMLElement>('[data-monge]');
+  if (lab) startMonge(lab);
+</script>
+
+<style>
+  .lab {
+    background: var(--blueprint);
+    color: #fff;
+    scroll-margin-block-start: var(--header);
+  }
+  .intro {
+    padding: 0.7rem var(--gutter-end) 0.6rem var(--gutter-start);
+  }
+  h1 {
+    font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.3rem);
+  }
+  .intro p {
+    margin: 0.15rem 0 0;
+    line-height: 1.35;
+  }
+
+  /* ── Stage ─────────────────────────────────────────── */
+  .stage {
+    /* Stays put while the sliders scroll beneath it. */
+    position: sticky;
+    inset-block-start: var(--header);
+    z-index: 1;
+    block-size: clamp(16rem, 46svh, 60rem);
+    overflow: hidden;
+    background: var(--blueprint);
+    border-block: 0.0625rem solid rgb(255 255 255 / 0.22);
+  }
+  .monge-stage,
+  .solid {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  [data-view='flat'] > .solid,
+  [data-view='solid'] > .monge-stage,
+  [data-view='solid'] > .zoom,
+  [data-view='flat'] > .engine {
+    visibility: hidden;
+  }
+  .views,
+  .zoom {
+    position: absolute;
+    display: flex;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border-radius: 0.8rem;
+    background: var(--blueprint-deep);
+  }
+  .views {
+    inset: 0.7rem auto auto max(0.7rem, env(safe-area-inset-left));
+  }
+  .zoom {
+    inset: 0.7rem 0.7rem auto auto;
+  }
+  .views button,
+  .zoom button {
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: 0.65rem;
+    background: none;
+    color: #fff;
+    font: 600 1rem/1 var(--font-body);
+  }
+  .zoom button {
+    padding: 0;
+  }
+  .views button:hover,
+  .zoom button:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+  .views button[aria-pressed='true'] {
+    background: #fff;
+    color: var(--on-circle);
+  }
+  .views button[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .zoom svg {
+    inline-size: 1.35rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .engine {
+    position: absolute;
+    inset: auto auto 0.8rem max(0.9rem, env(safe-area-inset-left));
+    margin: 0;
+    font-size: 0.85rem;
+    color: #d3e0fb;
+    pointer-events: none;
+  }
+
+  /* ── Panel ─────────────────────────────────────────── */
+  .panel {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+    padding: 0.9rem var(--gutter-end) 1.4rem var(--gutter-start);
+  }
+  .prompt {
+    /* Room for the longest message, so the sliders do not jump about. */
+    min-block-size: 6.6rem;
+  }
+  .prompt h2 {
+    font-size: 1.4rem;
+    color: var(--gold);
+  }
+  .prompt p {
+    margin: 0.25rem 0 0;
+    max-inline-size: 60ch;
+    line-height: 1.45;
+  }
+  .slots {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .slot {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8rem;
+    min-block-size: 3.6rem;
+  }
+  .pick {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c);
+    color: var(--on-circle);
+    font: 700 1.3rem/1 var(--font-display);
+  }
+  .slot[data-selected='true'] .pick {
+    box-shadow: 0 0 0 0.19rem var(--blueprint), 0 0 0 0.38rem #fff;
+  }
+  .slot[data-empty='true'] .pick {
+    background: none;
+    border: 0.14rem dashed var(--c);
+    color: var(--c);
+    pointer-events: none;
+  }
+  .slot[data-empty='true'] .slider,
+  .slot[data-empty='false'] .place {
+    display: none;
+  }
+  .place {
+    justify-self: start;
+    min-block-size: 2.75rem;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: rgb(255 255 255 / 0.15);
+    color: #fff;
+    font: 600 1rem/1 var(--font-body);
+  }
+  .place:hover {
+    background: rgb(255 255 255 / 0.26);
+  }
+  .slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    line-height: 1.2;
+  }
+  .slider label {
+    font-weight: 600;
+  }
+  output {
+    font-variant-numeric: tabular-nums;
+  }
+  input[type='range'] {
+    --thumb: 1.75rem;
+    --at: calc(var(--thumb) / 2 + var(--fill, 0.4) * (100% - var(--thumb)));
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    block-size: 2.4rem;
+    margin: 0;
+    appearance: none;
+    background: linear-gradient(to right, var(--c) var(--at), rgb(255 255 255 / 0.24) var(--at)) center / 100% 0.5rem
+      no-repeat;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  input[type='range']:active {
+    cursor: grabbing;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 0.25rem solid #fff;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  input[type='range']::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 0.25rem solid #fff;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .wraps,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .wraps .button {
+    flex: 1;
+  }
+  .wraps .button:disabled {
+    background: none;
+    box-shadow: inset 0 0 0 0.1rem rgb(255 255 255 / 0.3);
+    color: #d3e0fb;
+  }
+  .gap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.7rem;
+    background: var(--blueprint-deep);
+  }
+  .gap strong {
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .lab:not([data-step='wrap']) .wraps,
+  .lab:not([data-step='play']) .gap,
+  .lab[data-step='draw'] .actions > :not([data-for~='draw']),
+  .lab[data-step='wrap'] .actions > :not([data-for~='wrap']),
+  .lab[data-step='line'] .actions > :not([data-for~='line']),
+  .lab[data-step='play'] .actions > :not([data-for~='play']) {
+    display: none;
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: #fff;
+  }
+
+  /* Tall tablets: the three sliders sit side by side under the drawing. */
+  @media (min-width: 40rem) and (orientation: portrait) {
+    .stage {
+      block-size: 58svh;
+    }
+    .slots {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.6rem;
+    }
+    .prompt {
+      min-block-size: 4.6rem;
+    }
+  }
+
+  /* Laptops, desktops, and phones turned sideways: drawing left, sliders right. */
+  @media (min-width: 40rem) and (orientation: landscape) {
+    .lab {
+      display: grid;
+      grid-template:
+        'stage intro' auto
+        'stage panel' 1fr / minmax(0, 1fr) clamp(17.5rem, 27vw, 25rem);
+      min-block-size: calc(100svh - var(--header));
+    }
+    .stage {
+      grid-area: stage;
+      block-size: calc(100svh - var(--header));
+      border-block: 0;
+      border-inline-end: 0.0625rem solid rgb(255 255 255 / 0.22);
+    }
+    .intro {
+      grid-area: intro;
+      padding: 1.4rem max(1.5rem, env(safe-area-inset-right)) 0 1.5rem;
+    }
+    .panel {
+      grid-area: panel;
+      gap: 1.1rem;
+      padding: 1.2rem max(1.5rem, env(safe-area-inset-right)) 1.5rem 1.5rem;
+    }
+    .prompt {
+      min-block-size: 9.6rem;
+    }
+  }
+  /* Phones: once there is something to play with, the sliders come first. */
+  @media (max-width: 39.99rem), (orientation: landscape) and (max-height: 30rem) {
+    [data-step='play'] .slots {
+      order: -1;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .intro {
+      padding-block-start: 0.7rem;
+    }
+    .intro p {
+      display: none;
+    }
+    .panel {
+      gap: 0.6rem;
+      padding-block: 0.6rem 1rem;
+    }
+    .prompt {
+      min-block-size: 0;
+    }
+  }
+</style>
