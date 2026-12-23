@@ -1,0 +1,6 @@
+---
+/** One word that follows the material on show. */
+const words = { popup: 'cone', kites: 'kite', plain: 'circle' };
+---
+
+{Object.entries(words).map(([look, word]) => <span data-word={look}>{word}</span>)}

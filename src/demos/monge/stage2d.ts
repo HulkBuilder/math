@@ -1,178 +1,211 @@
-import { type Camera, type Size, toGrid, toScreen } from './camera';
+import { token } from '../../lib/look';
+import { prefersReducedMotion } from '../../lib/tween';
+import {
+  type Camera,
+  fit,
+  homeBox,
+  levelTurn,
+  nearestTurn,
+  rotate,
+  type Size,
+  skyward,
+  toGrid,
+  toScreen,
+  worthSeeing,
+  zoomAt,
+} from './camera';
 import {
   add,
   type Circle,
   CIRCLE_IDS,
   type CircleId,
-  type Circles,
   distance,
   mapOf,
   mix,
-  type Monge,
   PAIR_IDS,
   PAIR_MEMBERS,
   type PairId,
   scale,
   sub,
   type Vec,
-  type Wrap,
 } from './geometry';
+import { type Drawing, type Hit, letterSize, make, paint, set, show, type Stage, type Subject } from './stage';
 
-export interface Drawing {
-  circles: Partial<Circles>;
-  monge: Monge | null;
-  /** How much of each pair of lines is drawn, 0 to 1. */
-  wrapped: Record<PairId, number>;
-  /** How much of the gold line is drawn, 0 to 1. */
-  line: number;
-  selected: CircleId | null;
-  pending: CircleId | null;
-  /** The dashed outline that shows where the next circle could go. */
-  ghost: { id: CircleId; circle: Circle } | null;
-  ruler: { from: Vec; to: Vec } | null;
-}
+const PANELS = 12;
+/** Each kite is sewn at its own angle, so they do not look stamped. */
+const SEWN = { A: 0.13, B: 0.32, C: 0.02 };
 
-export type Hit =
-  | { on: 'handle' | 'circle'; id: CircleId }
-  | { on: 'dot'; id: PairId }
-  | { on: 'line' | 'empty' };
-
-type Attributes = Record<string, string | number>;
-
-interface PairGradient {
-  gradient: SVGLinearGradientElement;
-  stops: SVGStopElement[];
-}
-
-function make<K extends keyof SVGElementTagNameMap>(
-  tag: K,
-  parent: Element,
-  attributes: Attributes = {},
-): SVGElementTagNameMap[K] {
-  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  set(element, attributes);
-  parent.append(element);
-  return element;
-}
-
-function set(element: Element, attributes: Attributes): void {
-  for (const [name, value] of Object.entries(attributes)) {
-    element.setAttribute(name, typeof value === 'number' ? value.toFixed(2) : value);
-  }
-}
-
-const show = (element: SVGElement, visible: boolean): void => {
-  element.style.display = visible ? '' : 'none';
-};
-
-const colour = (id: CircleId): string => `var(--circle-${id.toLowerCase()})`;
-const HANDLE_ANGLE = Math.PI / 4;
-
-let instances = 0;
-
-/** Draws the flat view. Everything is placed in pixels, so strokes stay crisp at any zoom. */
-export class Stage2D {
-  size: Size = { width: 1, height: 1 };
-  camera: Camera = { x: 0, y: 0, zoom: 40 };
-  /** Pixels per rem / 16: makes dots and strokes grow with the text on big screens. */
-  unit = 1;
-
-  readonly targets: Record<CircleId, SVGCircleElement>;
-
+/**
+ * The flat looks: ink on paper, or kites on strings. Both are this one drawing.
+ * The kites add sewn panels, pegs and a hill below the line. Everything is
+ * placed in pixels, so strokes stay crisp at any zoom.
+ */
+export class Stage2D implements Stage {
   readonly #svg: SVGSVGElement;
+  readonly #kites: boolean;
   readonly #grid;
+  readonly #hill;
   readonly #discLayer;
   readonly #discs;
   readonly #pairs;
-  readonly #gold;
+  readonly #answer;
   readonly #ruler;
   readonly #handle;
   readonly #ghost;
+  #size: Size = { width: 1, height: 1 };
+  #camera: Camera = { x: 0, y: 0, zoom: 40, turn: 0 };
+  /** Pixels per rem / 16: makes dots and strokes grow with the text on big screens. */
+  #unit = 1;
   #drawing: Drawing | null = null;
+  readonly #dot = token('--dot') + token('--edge-dot') / 2;
 
-  constructor(svg: SVGSVGElement, options: { interactive: boolean }) {
+  constructor(host: HTMLElement, look: 'kites' | 'plain') {
+    this.#kites = look === 'kites';
+    const svg = make('svg', host, { class: `monge-stage ${look}`, 'aria-hidden': 'true' });
     this.#svg = svg;
-    const key = `monge-${instances++}`;
-    const defs = make('defs', svg);
 
-    const pattern = make('pattern', defs, { id: `${key}-grid`, patternUnits: 'userSpaceOnUse' });
+    const pattern = make('pattern', make('defs', svg), { id: `grid-${look}`, patternUnits: 'userSpaceOnUse' });
     this.#grid = { pattern, lines: make('path', pattern, { class: 'grid-line' }) };
-    make('rect', svg, { width: '100%', height: '100%', fill: `url(#${key}-grid)` });
+    if (!this.#kites) make('rect', svg, { width: '100%', height: '100%', fill: `url(#grid-${look})` });
+    this.#hill = make('path', svg, { class: 'hill' });
 
     this.#discLayer = make('g', svg);
     this.#discs = mapOf(CIRCLE_IDS, (id) => {
-      const group = make('g', this.#discLayer, { class: 'disc', style: `--c: ${colour(id)}` });
+      const group = make('g', this.#discLayer, { class: 'disc', style: paint(id) });
       const halo = make('circle', group, { class: 'halo' });
       const face = make('circle', group, { class: 'face' });
+      const panels = make('path', group, { class: 'panels' });
+      const seams = make('path', group, { class: 'seams' });
+      const rim = make('circle', group, { class: 'rim' });
+      const hub = make('circle', group, { class: 'hub' });
       const letter = make('text', group, { class: 'letter' });
       letter.textContent = id;
-      return { group, halo, face, letter };
+      return { group, halo, face, panels, seams, rim, hub, letter };
     });
 
     const lineLayer = make('g', svg);
-    const goldLayer = make('g', svg);
+    const answerLayer = make('g', svg);
     const dotLayer = make('g', svg);
     this.#pairs = mapOf(PAIR_IDS, (id) => {
-      const gradient = make('linearGradient', defs, { id: `${key}-${id}`, gradientUnits: 'userSpaceOnUse' });
-      const stops = [0, 1, 2].map(() => make('stop', gradient));
-      const group = make('g', lineLayer, { class: 'tangents', stroke: `url(#${key}-${id})` });
+      const group = make('g', lineLayer, { class: 'tangents' });
       const lines = [make('line', group), make('line', group)] as const;
       const axis = make('line', group, { class: 'axis' });
-      const dotGroup = make('g', dotLayer, { class: 'dot' });
-      const ring = make('circle', dotGroup, { class: 'dot-ring' });
-      const core = make('circle', dotGroup, { class: 'dot-core' });
+      const dotGroup = make('g', dotLayer);
+      const stake = make('line', dotGroup, { class: 'stake' });
+      const dot = make('circle', dotGroup, { class: 'dot' });
       const label = make('text', dotGroup, { class: 'dot-label' });
-      label.textContent = id;
-      const arrow = make('g', dotLayer, { class: 'arrow' });
-      const arrowHead = make('path', arrow);
+      const arrow = make('g', dotLayer);
+      const arrowHead = make('path', arrow, { class: 'arrow' });
       const arrowLabel = make('text', arrow, { class: 'dot-label' });
-      arrowLabel.textContent = id;
-      return { gradient, stops, group, lines, axis, dotGroup, ring, core, label, arrow, arrowHead, arrowLabel };
+      label.textContent = arrowLabel.textContent = id;
+      return { group, lines, axis, dotGroup, stake, dot, label, arrow, arrowHead, arrowLabel };
     });
 
-    this.#gold = make('line', goldLayer, { class: 'gold' });
-    this.#ruler = make('line', goldLayer, { class: 'gold ruler' });
+    const band = () => [make('line', answerLayer, { class: 'answer-edge' }), make('line', answerLayer, { class: 'answer' })];
+    this.#answer = band();
+    this.#ruler = band();
     this.#handle = make('circle', svg, { class: 'handle' });
 
     const ghost = make('g', svg, { class: 'ghost' });
     this.#ghost = { group: ghost, ring: make('circle', ghost), letter: make('text', ghost, { class: 'letter' }) };
+    this.hide();
+  }
 
-    // Invisible circles that hold keyboard focus, in a fixed A, B, C order.
-    this.targets = mapOf(CIRCLE_IDS, (id) => {
-      const target = make('circle', svg, { class: 'target' });
-      if (options.interactive) set(target, { tabindex: '0', role: 'button', 'data-circle': id });
-      return target;
-    });
+  get turn(): number {
+    return this.#camera.turn;
+  }
+
+  show(): void {
+    this.#svg.style.display = '';
+  }
+
+  hide(): void {
+    this.#svg.style.display = 'none';
+  }
+
+  resize(size: Size, unit: number): void {
+    this.#size = size;
+    this.#unit = unit;
+    set(this.#svg, { viewBox: `0 0 ${size.width} ${size.height}` });
   }
 
   screen(p: Vec): Vec {
-    return toScreen(this.camera, this.size, p);
+    return toScreen(this.#camera, this.#size, p);
   }
 
   grid(p: Vec): Vec {
-    return toGrid(this.camera, this.size, p);
+    return toGrid(this.#camera, this.#size, p);
+  }
+
+  radiusAt(circle: Circle, at: Vec): number {
+    return distance(this.grid(at), circle);
+  }
+
+  outline(circle: Circle): Circle {
+    return { ...this.screen(circle), r: circle.r * this.#camera.zoom };
+  }
+
+  drag(by: Vec): void {
+    this.#camera = { ...this.#camera, ...sub(this.#camera, rotate(scale(by, 1 / this.#camera.zoom), -this.#camera.turn)) };
+  }
+
+  zoom(factor: number, anchor: Vec): void {
+    this.#camera = zoomAt(this.#camera, this.#size, anchor, factor);
+  }
+
+  follow(subject: Subject, ease: number): boolean {
+    const wanted = this.#wanted(subject);
+    const camera = this.#camera;
+    const settled =
+      distance(camera, wanted) * wanted.zoom < 0.3 &&
+      Math.abs(camera.zoom / wanted.zoom - 1) < 0.001 &&
+      Math.abs(camera.turn - wanted.turn) < 0.0005;
+    if (settled || ease >= 1 || prefersReducedMotion()) {
+      this.#camera = wanted;
+      return true;
+    }
+    this.#camera = {
+      ...mix(camera, wanted, ease),
+      zoom: camera.zoom * (wanted.zoom / camera.zoom) ** ease,
+      turn: camera.turn + (wanted.turn - camera.turn) * ease,
+    };
+    return false;
+  }
+
+  #wanted({ circles, dots, line }: Subject): Camera {
+    const unit = this.#unit;
+    const wide = this.#size.width > this.#size.height;
+    // The buttons along the top edge must never cover a circle or a dot.
+    const top = 62 * unit;
+    const edge = 12 * unit;
+    const all = CIRCLE_IDS.flatMap((id) => circles[id] ?? []);
+    const home = fit(homeBox(wide), this.#size, { top, bottom: edge, sides: edge });
+    if (all.length < 3) return home;
+    // The hill has to stay under the kites, so the view turns until the rope is level.
+    const turn = this.#kites && line ? nearestTurn(levelTurn(line, all), this.#camera.turn) : 0;
+    const margins = { top: top + edge, bottom: (this.#kites ? 92 : 34) * unit, sides: 50 * unit };
+    const box = worthSeeing(all, dots, this.#size.width / this.#size.height, turn);
+    const camera = fit(box, this.#size, margins, turn);
+    return { ...camera, zoom: Math.min(camera.zoom, home.zoom * 1.35) };
   }
 
   draw(drawing: Drawing): void {
     this.#drawing = drawing;
-    set(this.#svg, { viewBox: `0 0 ${this.size.width} ${this.size.height}` });
-    this.#drawGrid();
+    if (!this.#kites) this.#drawGrid();
+    this.#drawAnswer(drawing);
     this.#drawDiscs(drawing);
     for (const id of PAIR_IDS) this.#drawPair(id, drawing);
-    this.#drawGold(drawing);
 
     const handle = this.#handleAt(drawing);
     show(this.#handle, !!handle);
-    if (handle) set(this.#handle, { cx: handle.x, cy: handle.y, r: 9 * this.unit });
+    if (handle) set(this.#handle, { cx: handle.x, cy: handle.y, r: 9 * this.#unit });
 
     const { ghost } = drawing;
     show(this.#ghost.group, !!ghost);
     if (ghost) {
-      const at = this.screen(ghost.circle);
-      const r = ghost.circle.r * this.camera.zoom;
-      set(this.#ghost.group, { style: `--c: ${colour(ghost.id)}` });
-      set(this.#ghost.ring, { cx: at.x, cy: at.y, r });
-      set(this.#ghost.letter, { x: at.x, y: at.y, 'font-size': this.#letterSize(r) });
+      const { x, y, r } = this.outline(ghost.circle);
+      set(this.#ghost.ring, { cx: x, cy: y, r });
+      set(this.#ghost.letter, { x, y, 'font-size': letterSize(r, this.#unit) });
       this.#ghost.letter.textContent = ghost.id;
     }
   }
@@ -181,57 +214,48 @@ export class Stage2D {
   hit(p: Vec): Hit {
     const drawing = this.#drawing;
     if (!drawing) return { on: 'empty' };
-    const reach = 22 * this.unit;
+    const reach = 22 * this.#unit;
 
     const handle = this.#handleAt(drawing);
-    if (handle && drawing.selected && distance(p, handle) < reach * 0.8) {
-      return { on: 'handle', id: drawing.selected };
-    }
+    if (handle && drawing.selected && distance(p, handle) < reach * 0.8) return { on: 'handle', id: drawing.selected };
 
-    const dots = PAIR_IDS.flatMap((id) => {
-      const point = drawing.monge?.wraps[id].point;
-      return point && drawing.wrapped[id] === 1 ? [{ id, away: distance(p, this.screen(point)) }] : [];
-    }).sort((a, b) => a.away - b.away);
-    if (dots[0] && dots[0].away < reach) return { on: 'dot', id: dots[0].id };
+    const dot = nearestDot(drawing, (point) => distance(p, this.screen(point)), reach);
+    if (dot) return { on: 'dot', id: dot };
 
     const circles = CIRCLE_IDS.flatMap((id) => {
       const circle = drawing.circles[id];
       if (!circle) return [];
-      const r = circle.r * this.camera.zoom;
-      return distance(p, this.screen(circle)) < Math.max(r, reach) ? [{ id, r }] : [];
+      const { r, ...at } = this.outline(circle);
+      return distance(p, at) < Math.max(r, reach) ? [{ id, r }] : [];
     }).sort((a, b) => a.r - b.r);
-    if (circles[0]) return { on: 'circle', id: circles[0].id };
+    if (circles[0]) return { on: 'circle', id: circles[0].id, height: 0 };
 
     const line = drawing.monge?.line;
     if (line && drawing.line === 1) {
       const from = this.screen(line.through);
-      const off = Math.abs(line.direction.x * (p.y - from.y) - line.direction.y * (p.x - from.x));
-      if (off < reach * 0.7) return { on: 'line' };
+      const along = rotate(line.direction, this.turn);
+      if (Math.abs(along.x * (p.y - from.y) - along.y * (p.x - from.x)) < reach * 0.7) return { on: 'line' };
     }
     return { on: 'empty' };
-  }
-
-  #letterSize(r: number): number {
-    return Math.min(Math.max(r * 0.95, 13 * this.unit), 64 * this.unit);
   }
 
   #handleAt({ circles, selected, pending }: Drawing): Vec | null {
     const circle = selected && !pending ? circles[selected] : undefined;
     if (!circle) return null;
-    const r = circle.r * this.camera.zoom;
-    return add(this.screen(circle), { x: Math.cos(HANDLE_ANGLE) * r, y: Math.sin(HANDLE_ANGLE) * r });
+    const { r, ...at } = this.outline(circle);
+    return add(at, scale({ x: Math.SQRT1_2, y: Math.SQRT1_2 }, r));
   }
 
   #drawGrid(): void {
     // Double the spacing when zoomed out, so the grid never turns into a solid block.
-    let step = this.camera.zoom;
-    while (step < 18 * this.unit) step *= 2;
+    let step = this.#camera.zoom;
+    while (step < 18 * this.#unit) step *= 2;
     const origin = this.screen({ x: 0, y: 0 });
     set(this.#grid.pattern, { x: origin.x % step, y: origin.y % step, width: step, height: step });
     set(this.#grid.lines, { d: `M ${step} 0 H 0 V ${step}` });
   }
 
-  #drawDiscs({ circles, selected, pending }: Drawing): void {
+  #drawDiscs({ circles, monge, selected, pending }: Drawing): void {
     const present = CIRCLE_IDS.filter((id) => circles[id]).sort((a, b) => circles[b]!.r - circles[a]!.r);
     present.forEach((id, index) => {
       const { group } = this.#discs[id];
@@ -241,27 +265,43 @@ export class Stage2D {
     });
     for (const id of CIRCLE_IDS) {
       const circle = circles[id];
-      const { group, halo, face, letter } = this.#discs[id];
+      const { group, halo, face, panels, seams, rim, hub, letter } = this.#discs[id];
       show(group, !!circle);
-      show(this.targets[id], !!circle);
       if (!circle) continue;
-      const at = this.screen(circle);
-      const r = circle.r * this.camera.zoom;
-      const active = pending ? pending === id : selected === id;
-      set(face, { cx: at.x, cy: at.y, r });
-      show(halo, active);
-      set(halo, { cx: at.x, cy: at.y, r: r + 6 * this.unit });
-      set(letter, { x: at.x, y: at.y, 'font-size': this.#letterSize(r) });
-      set(this.targets[id], { cx: at.x, cy: at.y, r: r + 6 * this.unit });
-      set(this.targets[id], {
-        'aria-label': `Circle ${id}, radius ${circle.r.toFixed(1)}. Arrow keys move it, plus and minus resize it.`,
-        'aria-pressed': String(active),
-      });
+      const { x, y, r } = this.outline(circle);
+      show(halo, pending ? pending === id : selected === id);
+      set(halo, { cx: x, cy: y, r: r + 7 * this.#unit });
+      for (const ring of [face, rim]) set(ring, { cx: x, cy: y, r });
+      show(hub, this.#kites);
+      if (this.#kites) {
+        this.#sew(id, { x, y, r }, panels, seams);
+        set(hub, { cx: x, cy: y, r: Math.max(r * 0.36, 13 * this.#unit) });
+      }
+      // A circle with another one inside moves its letter out of the way.
+      const inside = PAIR_IDS.map((key) => monge?.wraps[key]).find((wrap) => wrap?.kind === 'nested' && wrap.larger === id);
+      const aside = inside && !this.#kites ? scale(rotate(inside.direction, this.turn), -r * 0.45) : { x: 0, y: 0 };
+      set(letter, { x: x + aside.x, y: y + aside.y, 'font-size': this.#kites ? Math.max(r * 0.42, 13 * this.#unit) : letterSize(r, this.#unit) });
     }
   }
 
+  #sew(id: CircleId, { x, y, r }: Circle, panels: SVGPathElement, seams: SVGPathElement): void {
+    const rim = Array.from({ length: PANELS }, (_, index) => {
+      const angle = SEWN[id] + (index * 2 * Math.PI) / PANELS;
+      return `${(x + Math.cos(angle) * r).toFixed(2)} ${(y + Math.sin(angle) * r).toFixed(2)}`;
+    });
+    const middle = `${x.toFixed(2)} ${y.toFixed(2)}`;
+    const size = r.toFixed(2);
+    set(seams, { d: rim.map((p) => `M${middle}L${p}`).join('') });
+    set(panels, {
+      d: rim
+        .filter((_, index) => index % 2)
+        .map((p, index) => `M${middle}L${p}A${size} ${size} 0 0 1 ${rim[(index * 2 + 2) % PANELS]}Z`)
+        .join(''),
+    });
+  }
+
   #reachAcross(): number {
-    return (this.size.width + this.size.height) / this.camera.zoom;
+    return (this.#size.width + this.#size.height) / this.#camera.zoom;
   }
 
   #drawPair(id: PairId, { circles, monge, wrapped }: Drawing): void {
@@ -275,79 +315,85 @@ export class Stage2D {
     show(parts.arrow, false);
     if (!visible) return;
 
-    const big = circles[wrap.larger]!;
-    const small = circles[wrap.smaller]!;
-    this.#paintGradient(parts, wrap, big, small);
-
     const { tangents, point, direction } = wrap;
+    // Drawn lines run on a little past the circle. Strings are tied on at the rim.
+    const overshoot = this.#kites ? 0 : 0.5;
     parts.lines.forEach((line, index) => {
       const tangent = tangents?.[index];
       show(line, !!tangent);
       if (!tangent) return;
-      const along = tangent.onSmaller;
-      const start = tangent.onLarger;
-      const overshoot = 0.5;
+      const { onLarger: start, onSmaller } = tangent;
       if (point) {
         const heading = scale(sub(point, start), 1 / Math.max(distance(point, start), 1e-9));
         this.#place(line, sub(start, scale(heading, overshoot)), mix(start, point, amount));
       } else {
         const reach = this.#reachAcross() * amount;
-        this.#place(line, sub(start, scale(direction, reach)), add(along, scale(direction, reach)));
+        this.#place(line, sub(start, scale(direction, reach)), add(onSmaller, scale(direction, reach)));
       }
     });
     show(parts.axis, !tangents && !!point);
-    if (!tangents && point) this.#place(parts.axis, big, point);
-
+    if (!tangents && point) this.#place(parts.axis, circles[wrap.larger]!, point);
     if (!point || amount <= 0.8) return;
+
+    const u = this.#unit;
     const at = this.screen(point);
-    const pop = Math.min(1, (amount - 0.8) / 0.2);
-    set(parts.ring, { cx: at.x, cy: at.y, r: 13 * this.unit * pop });
-    set(parts.core, { cx: at.x, cy: at.y, r: 7 * this.unit * pop });
+    set(parts.dot, { cx: at.x, cy: at.y, r: this.#dot * u * Math.min(1, (amount - 0.8) / 0.2) });
+    const down = this.#kites && monge.line ? rotate(skyward(monge.line, Object.values(circles)), this.turn) : null;
+    show(parts.stake, !!down);
+    if (down) {
+      const foot = sub(at, scale(down, 40 * u));
+      set(parts.stake, { x1: at.x, y1: at.y, x2: foot.x, y2: foot.y });
+    }
     // Put the label on the far side of the dot, clear of the incoming lines.
-    const label = add(at, scale(direction, 33 * this.unit));
+    const label = down ? sub(at, scale(down, 58 * u)) : add(at, scale(rotate(direction, this.turn), 32 * u));
     set(parts.label, { x: label.x, y: label.y });
 
-    const margin = 26 * this.unit;
-    const { width, height } = this.size;
+    const { width, height } = this.#size;
     const inside = at.x > 0 && at.x < width && at.y > 0 && at.y < height;
     show(parts.arrow, !inside);
     if (inside) return;
+    const margin = 26 * u;
     const middle = { x: width / 2, y: height / 2 };
     const out = sub(at, middle);
-    const shrink = Math.min((width / 2 - margin) / Math.max(Math.abs(out.x), 1e-9), (height / 2 - margin) / Math.max(Math.abs(out.y), 1e-9));
+    const shrink = Math.min(
+      (width / 2 - margin) / Math.max(Math.abs(out.x), 1e-9),
+      (height / 2 - margin) / Math.max(Math.abs(out.y), 1e-9),
+    );
     const edge = add(middle, scale(out, shrink));
-    const u = this.unit;
     set(parts.arrowHead, {
       d: `M ${12 * u} 0 L ${-7 * u} ${-9 * u} V ${9 * u} Z`,
       transform: `translate(${edge.x.toFixed(1)} ${edge.y.toFixed(1)}) rotate(${((Math.atan2(out.y, out.x) * 180) / Math.PI).toFixed(1)})`,
     });
-    const text = sub(edge, scale(out, (26 * u) / Math.hypot(out.x, out.y)));
+    const text = sub(edge, scale(out, (28 * u) / Math.hypot(out.x, out.y)));
     set(parts.arrowLabel, { x: text.x, y: text.y });
   }
 
-  #paintGradient({ gradient, stops }: PairGradient, wrap: Wrap, big: Circle, small: Circle): void {
-    const from = this.screen(big);
-    const to = this.screen(wrap.point ?? (distance(big, small) > 1e-9 ? small : add(big, { x: 1, y: 0 })));
-    set(gradient, { x1: from.x, y1: from.y, x2: to.x, y2: to.y });
-    const middle = wrap.point ? 1 - small.r / big.r : 1;
-    const [start, half, end] = stops;
-    set(start!, { offset: 0, style: `stop-color: ${colour(wrap.larger)}` });
-    set(half!, { offset: middle.toFixed(4), style: `stop-color: ${colour(wrap.smaller)}` });
-    set(end!, { offset: 1, style: `stop-color: ${wrap.point ? '#fff' : colour(wrap.smaller)}` });
-  }
-
-  #drawGold({ monge, line: amount, ruler }: Drawing): void {
+  #drawAnswer({ circles, monge, line: amount, ruler }: Drawing): void {
     const line = monge?.line;
-    show(this.#gold, !!line && amount > 0);
-    if (line && amount > 0) {
+    const visible = !!line && amount > 0;
+    for (const part of this.#answer) show(part, visible);
+    show(this.#hill, visible && this.#kites);
+    if (visible) {
       const { through, direction } = line;
-      const out = sub(this.camera, through);
+      const out = sub(this.#camera, through);
       const nearest = add(through, scale(direction, out.x * direction.x + out.y * direction.y));
-      const reach = this.#reachAcross() * amount;
-      this.#place(this.#gold, sub(nearest, scale(direction, reach)), add(nearest, scale(direction, reach)));
+      const reach = this.#reachAcross();
+      for (const part of this.#answer) {
+        this.#place(part, sub(nearest, scale(direction, reach * amount)), add(nearest, scale(direction, reach * amount)));
+      }
+      if (this.#kites) {
+        const up = skyward(line, Object.values(circles));
+        // The hill comes up from below while the rope is being pulled tight.
+        const top = sub(nearest, scale(up, reach * (1 - amount) * 0.5));
+        const [a, b] = [sub(top, scale(direction, reach)), add(top, scale(direction, reach))];
+        const corners = [a, b, sub(b, scale(up, reach * 2)), sub(a, scale(up, reach * 2))].map((p) => this.screen(p));
+        set(this.#hill, { d: `M${corners.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}Z` });
+      }
     }
-    show(this.#ruler, !!ruler);
-    if (ruler) this.#place(this.#ruler, ruler.from, ruler.to);
+    for (const part of this.#ruler) {
+      show(part, !!ruler);
+      if (ruler) this.#place(part, ruler.from, ruler.to);
+    }
   }
 
   #place(line: SVGLineElement, from: Vec, to: Vec): void {
@@ -355,4 +401,13 @@ export class Stage2D {
     const b = this.screen(to);
     set(line, { x1: a.x, y1: a.y, x2: b.x, y2: b.y });
   }
+}
+
+/** The closest finished dot within reach, if any. */
+export function nearestDot({ monge, wrapped }: Drawing, away: (point: Vec) => number, reach: number): PairId | null {
+  const found = PAIR_IDS.flatMap((id) => {
+    const point = monge?.wraps[id].point;
+    return point && wrapped[id] === 1 ? [{ id, far: away(point) }] : [];
+  }).sort((a, b) => a.far - b.far)[0];
+  return found && found.far < reach ? found.id : null;
 }

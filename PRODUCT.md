@@ -25,7 +25,7 @@ Opened from a shared link or a search, often on a phone or tablet, by touch. Pub
 ## Capabilities and Constraints
 
 - Live demo: Monge's theorem. Next: Pythagoras' theorem, showing how the squares fit together. More will follow, listed in the header menu.
-- Monge demo: draw three circles, wrap each pair, join the dots, then drag circles, dots or the line. One size slider each for Circle A, Circle B and Circle C. Flat and 3D views. An information section about Gaspard Monge.
+- Monge demo: draw three circles, wrap each pair, join the dots, then drag circles, dots or the line. One size slider each for Circle A, Circle B and Circle C. Three looks: a 3D pop-up book, kites for the youngest, and plain lines on graph paper. An information section about Gaspard Monge.
 - Fully static Astro 7 site with TypeScript 7. No server. All drawing runs on the visitor's own device, using WebGPU with WebGL 2 as fallback.
 - Python (managed by uv) proves the theorems and writes reference answers for the tests. It does not run on the site.
 - Must work very well on iPhone, iPad, desktop, FHD and UHD.
@@ -34,7 +34,9 @@ Opened from a shared link or a search, often on a phone or tablet, by touch. Pub
 ## Brand Commitments
 
 - Name: SPATIAL MATH (chosen by the owner).
-- The home page starts with something to play with, before any reading.
+- The home page is a working demo: something to play with, before any reading.
+- One designer, three materials. The looks change the material, never the rules, the type or the layout.
+- No pink and no red (rejected by the owner).
 - Voice: plain, warm and direct. Short sentences a child can follow, and nothing an adult finds childish.
 
 ## Evidence on Hand

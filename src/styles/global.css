@@ -1,139 +1,242 @@
-:root {
-  color-scheme: light dark;
+/* Base rules for every page. All values come from tokens.css. */
+@import './tokens.css';
+@layer tokens, base;
 
-  /* The drawing surface: cyanotype blue in both themes. */
-  --blueprint: #1546a0;
-  --blueprint-deep: #0f357d;
-  --circle-a: #ff8469;
-  --circle-b: #5fe3bd;
-  --circle-c: #e3c4ff;
-  --gold: #ffd43b;
-  --on-circle: #0b2350;
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-  /* The reading surface. */
-  --paper: light-dark(#ffffff, #0a1836);
-  --ink: light-dark(#0c1f47, #e9effc);
-  --quiet: light-dark(#4a5b80, #a9b8da);
-  --rule: light-dark(#cfd9ee, #2a3d6b);
-  --link: light-dark(#1546a0, #a9c4ff);
+  :root {
+    font-size: var(--size-base);
+    scroll-padding-block-start: var(--bar);
+    scrollbar-color: var(--ink) var(--ground);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    --gutter-start: max(var(--gutter), env(safe-area-inset-left));
+    --gutter-end: max(var(--gutter), env(safe-area-inset-right));
+  }
 
-  --header: 3.75rem;
-  --gutter: clamp(1rem, 4vw, 4rem);
-  --gutter-start: max(var(--gutter), env(safe-area-inset-left));
-  --gutter-end: max(var(--gutter), env(safe-area-inset-right));
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font: var(--weight-text) var(--size-body) / var(--line-text) var(--font-text);
+    transition: background-color var(--calm) var(--ease-out);
+  }
 
-  /* Text grows gently with the window, so a 4K screen is not a sea of tiny type. */
-  font-size: clamp(100%, 0.6rem + 0.42vw, 200%);
-  scroll-padding-block-start: var(--header);
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    line-height: var(--line-heading);
+    letter-spacing: var(--track-heading);
+    word-spacing: var(--words-heading);
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--size-h1);
+  }
+  h2 {
+    font-size: var(--size-h2);
+  }
+  h3 {
+    font-size: var(--size-h3);
+    font-weight: var(--weight-strong);
+    line-height: 1.25;
+  }
+  p,
+  dd,
+  li {
+    text-wrap: pretty;
+  }
+  a {
+    color: inherit;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    text-decoration-thickness: 0.18em;
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--white);
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 0.19rem solid var(--focus, var(--ink));
+    outline-offset: 0.19rem;
+  }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+  /* A full-width field of colour. --field and --on say which. */
+  .band {
+    padding-block: var(--space-6);
+    padding-inline: var(--gutter-start) var(--gutter-end);
+    background: var(--field, transparent);
+    color: var(--on, var(--text));
+    --focus: var(--on, var(--ink));
+  }
+  .band.white {
+    --field: var(--white);
+  }
+  .band.cobalt {
+    --field: var(--cobalt);
+    --on: var(--white);
+    --chip: var(--white);
+    --chip-hover: var(--mint);
+  }
+  .inner {
+    max-inline-size: var(--page);
+    margin-inline: auto;
+  }
 
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 1.0625rem/1.6 var(--font-body);
-}
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--touch);
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-radius: var(--corner);
+    background: var(--chip);
+    color: var(--chip-text);
+    font: var(--weight-strong) 1rem/1.2 var(--font-text);
+    text-decoration: none;
+    transition:
+      background-color var(--quick) var(--ease-out),
+      transform var(--quick) var(--ease-out);
+  }
+  .button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .button.strong,
+  .button[aria-pressed='true'] {
+    background: var(--control);
+    color: var(--control-text);
+  }
+  .button.answer {
+    background: var(--answer);
+    color: var(--ink);
+  }
+  .button:disabled {
+    opacity: 0.45;
+  }
+  @media (hover: hover) {
+    .button:hover:not(:disabled) {
+      background: var(--chip-hover);
+    }
+    .button.strong:hover:not(:disabled),
+    .button[aria-pressed='true']:hover {
+      background: var(--control-hover);
+    }
+    .button.answer:hover:not(:disabled) {
+      background: var(--answer-hover);
+    }
+  }
+  /* On white and cobalt fields a button needs its own ground. */
+  .band.white .button {
+    background: var(--control);
+    color: var(--control-text);
+  }
+  .band.cobalt .button {
+    background: var(--white);
+    color: var(--ink);
+  }
+  @media (hover: hover) {
+    .band.white .button:hover {
+      background: var(--control-hover);
+    }
+    .band.cobalt .button:hover {
+      background: var(--mint);
+    }
+  }
 
-h1,
-h2,
-h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.12;
-  text-wrap: balance;
-}
-h2 {
-  font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);
-}
-h3 {
-  font-size: 1.3rem;
-}
-p {
-  text-wrap: pretty;
-}
-a {
-  color: var(--link);
-}
-button {
-  cursor: pointer;
-  touch-action: manipulation;
-}
-button:disabled {
-  cursor: default;
-}
-:focus-visible {
-  outline: 0.19rem solid var(--focus, var(--link));
-  outline-offset: 0.19rem;
-}
-header,
-footer,
-.blueprint,
-.coral {
-  --focus: #fff;
-}
-.coral {
-  --focus: var(--on-circle);
-}
+  /* Pick one of a few: radio buttons cut from one strip of card. */
+  .choice {
+    display: flex;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .choice label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: var(--touch);
+    padding-inline: var(--space-3);
+    background: var(--chip);
+    color: var(--chip-text);
+    font-weight: var(--weight-strong);
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color var(--quick) var(--ease-out),
+      color var(--quick) var(--ease-out);
+  }
+  .choice input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .choice label:has(:checked) {
+    background: var(--control);
+    color: var(--control-text);
+  }
+  @media (hover: hover) {
+    .choice label:hover:not(:has(:checked)) {
+      background: var(--chip-hover);
+    }
+  }
+  .choice label:has(:focus-visible) {
+    z-index: 1;
+    outline: 0.19rem solid var(--focus, var(--ink));
+    outline-offset: 0.19rem;
+  }
+  .unseen {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 
-.band {
-  padding-block: clamp(2.5rem, 6vw, 5.5rem);
-  padding-inline: var(--gutter-start) var(--gutter-end);
-}
-.inner {
-  max-inline-size: 100rem;
-  margin-inline: auto;
-}
+  .skip {
+    position: absolute;
+    z-index: 20;
+    inset: var(--space-2) auto auto var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: var(--ink);
+    color: var(--white);
+    transform: translateY(-200%);
+  }
+  .skip:focus {
+    transform: none;
+  }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-block-size: 2.75rem;
-  padding: 0.5rem 1.1rem;
-  border: 0;
-  border-radius: 0.7rem;
-  background: var(--blueprint);
-  color: #fff;
-  font: 600 1rem/1.2 var(--font-body);
-  text-decoration: none;
-}
-.button:hover:not(:disabled) {
-  background: var(--blueprint-deep);
-}
-.blueprint .button {
-  background: rgb(255 255 255 / 0.15);
-}
-.blueprint .button:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.26);
-}
-.blueprint .button.primary {
-  background: var(--gold);
-  color: var(--on-circle);
-}
-.blueprint .button.primary:hover:not(:disabled) {
-  background: #ffe173;
-}
-
-.skip {
-  position: absolute;
-  z-index: 20;
-  inset: 0.5rem auto auto 0.5rem;
-  padding: 0.6rem 1rem;
-  border-radius: 0.6rem;
-  background: var(--gold);
-  color: var(--on-circle);
-  transform: translateY(-200%);
-}
-.skip:focus {
-  transform: none;
+  /* Words that change with the material: cone, kite or circle. */
+  [data-word] {
+    display: none;
+  }
+  [data-look='popup'] [data-word='popup'],
+  [data-look='kites'] [data-word='kites'],
+  [data-look='plain'] [data-word='plain'] {
+    display: inline;
+  }
 }

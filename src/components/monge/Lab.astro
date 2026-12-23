@@ -2,37 +2,31 @@
 import { CIRCLE_IDS, PAIR_IDS, PAIR_MEMBERS } from '../../demos/monge/geometry';
 import { MAX_RADIUS, MIN_RADIUS, RADIUS_STEP } from '../../demos/monge/scenes';
 import '../../styles/stage.css';
+import Looks from '../Looks.astro';
 ---
 
-<section class="lab blueprint" id="lab" data-monge data-step="draw">
-  <div class="intro">
+<section class="lab" id="lab" data-monge data-step="draw">
+  <div class="intro" data-panel>
     <h1>Monge’s theorem</h1>
     <p>Three circles, three dots, one straight line.</p>
   </div>
 
-  <div class="stage" data-stage data-view="flat">
-    <svg data-flat class="monge-stage" role="group" aria-label="Drawing grid"></svg>
-    <div class="solid" data-solid></div>
-    <div class="views" role="group" aria-label="View">
-      <button type="button" data-show="flat" aria-pressed="true">Flat</button>
-      <button type="button" data-show="solid" aria-pressed="false">3D</button>
-    </div>
-    <div class="zoom" role="group" aria-label="Zoom">
-      <button type="button" data-action="zoom-out" aria-label="Zoom out">
-        −
-      </button>
-      <button type="button" data-action="zoom-in" aria-label="Zoom in">
-        +
-      </button>
-      <button type="button" data-action="fit" aria-label="Fit everything in view">Fit</button>
+  <div class="stage" data-stage role="group" aria-label="The drawing. Each circle can be moved.">
+    <div class="tools" data-over-stage>
+      <Looks />
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" class="button" data-action="zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" class="button" data-action="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="button" data-action="fit" aria-label="Fit everything in view">Fit</button>
+      </div>
     </div>
     <p class="engine" data-gpu></p>
   </div>
 
-  <div class="panel">
+  <div class="panel" data-panel>
     <div class="prompt" aria-live="polite">
       <h2 data-prompt-title>Draw circle A</h2>
-      <p data-prompt-body>Press and drag on the grid to draw it, or just tap.</p>
+      <p data-prompt-body>Press and drag to draw it, or just tap the dashed circle.</p>
     </div>
 
     <div class="slots">
@@ -47,7 +41,7 @@ import '../../styles/stage.css';
               <output for={`radius-${id}`} />
               <input id={`radius-${id}`} type="range" min={MIN_RADIUS} max={MAX_RADIUS} step={RADIUS_STEP} value="2" />
             </div>
-            <button type="button" class="place" data-place>
+            <button type="button" class="button place" data-place>
               Place circle {id}
             </button>
           </div>
@@ -71,7 +65,8 @@ import '../../styles/stage.css';
     </p>
 
     <div class="actions">
-      <button type="button" class="button primary" data-action="line" data-for="line">Draw the line</button>
+      <button type="button" class="button answer" data-action="line" data-for="line">Draw the line</button>
+      <button type="button" class="button sheet" data-action="sheet" data-for="play" aria-pressed="false">Lay a sheet on the tips</button>
       <button type="button" class="button" data-action="random" data-for="draw play">Random circles</button>
       <button type="button" class="button" data-action="finish" data-for="draw wrap line">Skip to the end</button>
       <button type="button" class="button" data-action="reset" data-for="wrap line play">Start over</button>
@@ -90,148 +85,115 @@ import '../../styles/stage.css';
 
 <style>
   .lab {
-    background: var(--blueprint);
-    color: #fff;
-    scroll-margin-block-start: var(--header);
+    scroll-margin-block-start: var(--bar);
   }
   .intro {
-    padding: 0.7rem var(--gutter-end) 0.6rem var(--gutter-start);
+    padding: 0 var(--gutter-end) var(--space-3) var(--gutter-start);
   }
-  h1 {
-    font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.3rem);
+  .panel {
+    background: var(--panel);
+    transition: background-color var(--calm) var(--ease-out);
   }
   .intro p {
-    margin: 0.15rem 0 0;
-    line-height: 1.35;
+    margin-block-start: var(--space-1);
   }
 
   /* ── Stage ─────────────────────────────────────────── */
   .stage {
     /* Stays put while the sliders scroll beneath it. */
     position: sticky;
-    inset-block-start: var(--header);
+    inset-block-start: var(--bar);
     z-index: 1;
-    block-size: clamp(16rem, 46svh, 60rem);
-    overflow: hidden;
-    background: var(--blueprint);
-    border-block: 0.0625rem solid rgb(255 255 255 / 0.22);
+    block-size: clamp(17rem, 48svh, 60rem);
   }
-  .monge-stage,
-  .solid {
+  .tools {
     position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-  }
-  [data-view='flat'] > .solid,
-  [data-view='solid'] > .monge-stage,
-  [data-view='solid'] > .zoom,
-  [data-view='flat'] > .engine {
-    visibility: hidden;
-  }
-  .views,
-  .zoom {
-    position: absolute;
+    z-index: 1;
+    inset: var(--space-2) var(--gutter-end) auto var(--gutter-start);
     display: flex;
-    gap: 0.2rem;
-    padding: 0.2rem;
-    border-radius: 0.8rem;
-    background: var(--blueprint-deep);
+    justify-content: space-between;
+    pointer-events: none;
   }
-  .views {
-    inset: 0.7rem auto auto max(0.7rem, env(safe-area-inset-left));
+  .tools > :global(*) {
+    pointer-events: auto;
   }
   .zoom {
-    inset: 0.7rem 0.7rem auto auto;
+    display: flex;
   }
-  .views button,
-  .zoom button {
-    display: grid;
-    place-items: center;
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
-    padding: 0 0.9rem;
-    border: 0;
-    border-radius: 0.65rem;
-    background: none;
-    color: #fff;
-    font: 600 1rem/1 var(--font-body);
-  }
-  .zoom button {
-    padding: 0;
-  }
-  .views button:hover,
-  .zoom button:hover {
-    background: rgb(255 255 255 / 0.14);
-  }
-  .views button[aria-pressed='true'] {
-    background: #fff;
-    color: var(--on-circle);
-  }
-  .views button[aria-busy='true'] {
-    opacity: 0.6;
-    cursor: progress;
+  .zoom .button {
+    min-inline-size: var(--touch);
+    padding-inline: var(--space-2);
   }
   .zoom [data-action^='zoom'] {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
+  }
+  /* Two fingers do this on a phone. Fit stays, to find the way back. */
+  @media (max-width: 39.99rem) {
+    .zoom [data-action^='zoom'] {
+      display: none;
+    }
   }
   .engine {
     position: absolute;
-    inset: auto auto 0.8rem max(0.9rem, env(safe-area-inset-left));
-    margin: 0;
-    font-size: 0.85rem;
-    color: #d3e0fb;
+    inset: auto auto var(--space-2) var(--gutter-start);
+    font-size: var(--size-small);
     pointer-events: none;
+  }
+  /* On an upright phone the book needs that room. */
+  @media (max-width: 43.99rem) and (orientation: portrait) {
+    .engine {
+      display: none;
+    }
   }
 
   /* ── Panel ─────────────────────────────────────────── */
   .panel {
     display: grid;
-    gap: 0.9rem;
+    gap: var(--space-3);
     align-content: start;
-    padding: 0.9rem var(--gutter-end) 1.4rem var(--gutter-start);
+    padding: var(--space-3) var(--gutter-end) var(--space-5) var(--gutter-start);
   }
   .prompt {
     /* Room for the longest message, so the sliders do not jump about. */
-    min-block-size: 6.6rem;
+    min-block-size: 6.8rem;
   }
   .prompt h2 {
-    font-size: 1.4rem;
-    color: var(--gold);
+    font-size: 1.35rem;
   }
   .prompt p {
-    margin: 0.25rem 0 0;
     max-inline-size: 60ch;
+    margin-block-start: var(--space-2);
     line-height: 1.45;
   }
   .slots {
     display: grid;
-    gap: 0.35rem;
+    gap: var(--space-1);
   }
   .slot {
     display: grid;
-    grid-template-columns: 2.75rem minmax(0, 1fr);
+    grid-template-columns: var(--touch) minmax(0, 1fr);
     align-items: center;
-    gap: 0.8rem;
+    gap: var(--space-3);
     min-block-size: 3.6rem;
   }
   .pick {
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
+    inline-size: var(--touch);
+    block-size: var(--touch);
     padding: 0;
-    border: 0;
+    border: 0.14rem solid var(--ink);
     border-radius: 50%;
     background: var(--c);
-    color: var(--on-circle);
-    font: 700 1.3rem/1 var(--font-display);
+    color: var(--ink);
+    font: 400 1.1rem/1 var(--font-heading);
   }
   .slot[data-selected='true'] .pick {
-    box-shadow: 0 0 0 0.19rem var(--blueprint), 0 0 0 0.38rem #fff;
+    box-shadow:
+      0 0 0 0.19rem var(--ground),
+      0 0 0 0.38rem var(--ink);
   }
   .slot[data-empty='true'] .pick {
     background: none;
-    border: 0.14rem dashed var(--c);
-    color: var(--c);
+    border-style: dashed;
     pointer-events: none;
   }
   .slot[data-empty='true'] .slider,
@@ -240,16 +202,6 @@ import '../../styles/stage.css';
   }
   .place {
     justify-self: start;
-    min-block-size: 2.75rem;
-    padding: 0 1.1rem;
-    border: 0;
-    border-radius: 0.7rem;
-    background: rgb(255 255 255 / 0.15);
-    color: #fff;
-    font: 600 1rem/1 var(--font-body);
-  }
-  .place:hover {
-    background: rgb(255 255 255 / 0.26);
   }
   .slider {
     display: grid;
@@ -257,11 +209,12 @@ import '../../styles/stage.css';
     line-height: 1.2;
   }
   .slider label {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   output {
     font-variant-numeric: tabular-nums;
   }
+  /* An ink track, filled up to the thumb. The thumb is the circle itself. */
   input[type='range'] {
     --thumb: 1.75rem;
     --at: calc(var(--thumb) / 2 + var(--fill, 0.4) * (100% - var(--thumb)));
@@ -270,8 +223,10 @@ import '../../styles/stage.css';
     block-size: 2.4rem;
     margin: 0;
     appearance: none;
-    background: linear-gradient(to right, var(--c) var(--at), rgb(255 255 255 / 0.24) var(--at)) center / 100% 0.5rem
-      no-repeat;
+    background:
+      linear-gradient(var(--ink) 0 0) 0 / var(--at) 0.45rem no-repeat,
+      linear-gradient(var(--track) 0 0) center / 100% 0.45rem no-repeat;
+    background-position-y: center;
     cursor: grab;
     touch-action: pan-y;
   }
@@ -282,7 +237,7 @@ import '../../styles/stage.css';
     appearance: none;
     inline-size: var(--thumb);
     block-size: var(--thumb);
-    border: 0.25rem solid #fff;
+    border: 0.19rem solid var(--ink);
     border-radius: 50%;
     background: var(--c);
   }
@@ -290,7 +245,7 @@ import '../../styles/stage.css';
     box-sizing: border-box;
     inline-size: var(--thumb);
     block-size: var(--thumb);
-    border: 0.25rem solid #fff;
+    border: 0.19rem solid var(--ink);
     border-radius: 50%;
     background: var(--c);
   }
@@ -299,29 +254,23 @@ import '../../styles/stage.css';
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: var(--space-2);
   }
   .wraps .button {
     flex: 1;
-  }
-  .wraps .button:disabled {
-    background: none;
-    box-shadow: inset 0 0 0 0.1rem rgb(255 255 255 / 0.3);
-    color: #d3e0fb;
   }
   .gap {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0 1rem;
-    margin: 0;
-    padding: 0.6rem 0.9rem;
-    border-radius: 0.7rem;
-    background: var(--blueprint-deep);
+    gap: 0 var(--space-3);
+    padding: var(--space-3);
+    background: var(--ink);
+    color: var(--white);
   }
   .gap strong {
-    color: var(--gold);
+    color: var(--answer);
     font-variant-numeric: tabular-nums;
   }
   .lab:not([data-step='wrap']) .wraps,
@@ -332,27 +281,29 @@ import '../../styles/stage.css';
   .lab[data-step='play'] .actions > :not([data-for~='play']) {
     display: none;
   }
+  /* Only the pop-up book has tips to lay a sheet on. */
+  :global(:root:not([data-look='popup'])) .sheet {
+    display: none;
+  }
   .jump {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.5rem;
-    margin: 0;
+    gap: 0 var(--space-4);
   }
   .jump a {
     display: inline-flex;
     align-items: center;
-    min-block-size: 2.75rem;
-    color: #fff;
+    min-block-size: var(--touch);
   }
 
   /* Tall tablets: the three sliders sit side by side under the drawing. */
   @media (min-width: 40rem) and (orientation: portrait) {
     .stage {
-      block-size: 58svh;
+      block-size: 60svh;
     }
     .slots {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.6rem;
+      gap: var(--space-4);
     }
     .prompt {
       min-block-size: 4.6rem;
@@ -365,23 +316,26 @@ import '../../styles/stage.css';
       display: grid;
       grid-template:
         'stage intro' auto
-        'stage panel' 1fr / minmax(0, 1fr) clamp(17.5rem, 27vw, 25rem);
-      min-block-size: calc(100svh - var(--header));
+        'stage panel' 1fr / minmax(0, 1fr) clamp(17.5rem, 26vw, 25rem);
+      min-block-size: calc(100svh - var(--bar));
     }
     .stage {
       grid-area: stage;
-      block-size: calc(100svh - var(--header));
-      border-block: 0;
-      border-inline-end: 0.0625rem solid rgb(255 255 255 / 0.22);
+      block-size: calc(100svh - var(--bar));
+    }
+    .tools {
+      inset-inline-end: 0;
     }
     .intro {
       grid-area: intro;
-      padding: 1.4rem max(1.5rem, env(safe-area-inset-right)) 0 1.5rem;
+      background: var(--panel);
+      transition: background-color var(--calm) var(--ease-out);
+      padding: var(--space-3) var(--gutter-end) 0 var(--space-5);
     }
     .panel {
       grid-area: panel;
-      gap: 1.1rem;
-      padding: 1.2rem max(1.5rem, env(safe-area-inset-right)) 1.5rem 1.5rem;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--gutter-end) var(--space-4) var(--space-5);
     }
     .prompt {
       min-block-size: 9.6rem;
@@ -395,14 +349,13 @@ import '../../styles/stage.css';
   }
   @media (orientation: landscape) and (max-height: 30rem) {
     .intro {
-      padding-block-start: 0.7rem;
+      padding-block-start: 0;
     }
     .intro p {
       display: none;
     }
     .panel {
-      gap: 0.6rem;
-      padding-block: 0.6rem 1rem;
+      padding-block: var(--space-2) var(--space-3);
     }
     .prompt {
       min-block-size: 0;

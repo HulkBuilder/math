@@ -19,10 +19,15 @@ Three design skills are installed. Each decision has one owner.
 - For motion, use `animate`, `choreograph` or `gestures`, not `/impeccable animate`, `delight` or `overdrive`. Finish with `review-animations`.
 - Emil's skills do not change colours, type or layout. Impeccable does not change easing or timing.
 - Kill AI Slop only finds and removes. It does not pick a new look. Run `node .claude/skills/kill-ai-slop/scripts/scan.mjs src`, read every hit, and keep the ones that do a job (the slider fill, the selection ring, line gradients that show which circles a line belongs to).
+- Every colour, size, space, line width and duration lives in `src/styles/tokens.css`. Nothing else holds one, not even the 3D code, which reads it with `css()` and `token()`.
 - `DESIGN.md` is the shared record. If the two disagree, `DESIGN.md` wins, and after that the owner in the table.
 - The geometry wins over both. Nothing decorative may make a tangent, a dot or a line look wrong.
 
 Not installed from Emil's repo, on purpose: `apple-design`, `prototype`, `ui-research` and `learn-taste`, because they also set the look or write `DESIGN.md`, and the Swift, Expo, Sonner and React library skills, because this project does not use them.
+
+## Looks
+
+Pop-up (3D), Kites and Plain are three materials by one designer. They share type, layout, controls and copy, and differ only in their block at the end of `tokens.css` and in how the stage draws. A demo keeps its state in one place and draws it through a `Stage` for each look (see `src/demos/monge/stage.ts`), so switching never loses the visitor's work.
 
 ## 3D
 

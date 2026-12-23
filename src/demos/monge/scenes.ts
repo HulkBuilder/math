@@ -1,3 +1,4 @@
+import type { Look } from '../../lib/look';
 import { type Circle, type Circles, distance, PAIR_IDS, solveMonge, type Vec } from './geometry';
 
 export const MIN_RADIUS = 0.5;
@@ -35,6 +36,12 @@ const SCENES: Record<SceneName, Circles> = {
   },
 };
 
+/** Kites fly above a level rope, y = 0. Size is the same share of the height for all three. */
+const FLYING = {
+  wide: { A: { x: 0, y: -8, r: 3.6 }, B: { x: 5.5, y: -40 / 9, r: 2 }, C: { x: 1.9, y: -20 / 9, r: 1 } },
+  tall: { A: { x: 0, y: -64 / 9, r: 3.2 }, B: { x: 3.4, y: -32 / 9, r: 1.6 }, C: { x: 0.6, y: -20 / 9, r: 1 } },
+} satisfies Record<string, Circles>;
+
 const quarterTurn = (c: Circle): Circle => ({ x: -c.y, y: c.x, r: c.r });
 
 const turned = (circles: Circles, wide: boolean): Circles =>
@@ -43,6 +50,10 @@ const turned = (circles: Circles, wide: boolean): Circles =>
     : circles;
 
 export const scene = (name: SceneName, wide: boolean): Circles => turned(SCENES[name], wide);
+
+/** The arrangement that suits a look best. The rule holds in all of them. */
+export const exampleFor = (look: Look, wide: boolean): Circles =>
+  look === 'kites' ? FLYING[wide ? 'wide' : 'tall'] : scene('example', wide);
 
 export const isSceneName = (name: string | undefined): name is SceneName => !!name && name in SCENES;
 

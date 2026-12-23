@@ -1,0 +1,142 @@
+/*
+ * The whole design, in one place. Change a value here and the pages, the flat
+ * drawings and the 3D scenes all follow. No other file holds a colour, a font
+ * size, a space or a duration. Font files are listed in fonts.ts.
+ */
+@layer tokens {
+  :root {
+    /* ── Colour: seven pots of paint, used by every look ── */
+    --ink: #101a7a;
+    --cobalt: #2336d9;
+    --sky: #6ec3ff;
+    --mint: #a9f0d6;
+    --green: #1fc48b;
+    --white: #ffffff;
+    --yellow: #ffc700;
+
+    /* ── What each colour is for ── */
+    /* Every circle has a colour and a shade. The shade is a fold on the paper
+       cone and a sewn panel on the kite. */
+    --circle-a: var(--green);
+    --circle-a-shade: #10986a;
+    --circle-b: var(--white);
+    --circle-b-shade: #cfd6fb;
+    --circle-c: var(--sky);
+    --circle-c-shade: #3d9be6;
+    /* Yellow is only ever the answer: the dots, the line, the button that draws it.
+       It is the one warm colour on the site, so the eye goes there first. */
+    --answer: var(--yellow);
+    --answer-hover: #ffd84d;
+
+    --text: var(--ink);
+    --control: var(--ink);
+    --control-hover: var(--cobalt);
+    --control-text: var(--white);
+    --chip-text: var(--ink);
+
+    /* ── Type ── */
+    --font-heading: var(--font-display);
+    --font-text: var(--font-body);
+    /* The page's base size grows gently with the window, so 4K is not tiny. */
+    --size-base: clamp(100%, 0.6rem + 0.42vw, 200%);
+    --size-small: 0.9rem;
+    --size-body: 1.0625rem;
+    --size-lead: clamp(1.15rem, 1.05rem + 0.45vw, 1.45rem);
+    --size-h3: 1.3rem;
+    --size-h2: clamp(1.75rem, 1.2rem + 2vw, 2.9rem);
+    --size-h1: clamp(1.7rem, 1.15rem + 1.9vw, 2.5rem);
+    /* As large as fits on one row beside the menu. */
+    --size-title: clamp(2.5rem, calc((100vw - 2 * var(--gutter) - 21rem) / 9.8), 6rem);
+    --weight-text: 400;
+    --weight-strong: 700;
+    --line-text: 1.55;
+    --line-heading: 1.08;
+    --track-heading: -0.02em;
+    /* The heading font has very narrow spaces, so words need a little help. */
+    --words-heading: 0.14em;
+    --measure: 62ch;
+
+    /* ── Space: tight inside a group, wide between groups ── */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.9rem;
+    --space-4: 1.4rem;
+    --space-5: 2.4rem;
+    --space-6: clamp(3rem, 7vw, 6.5rem);
+    --gutter: clamp(1rem, 4vw, 4rem);
+    --page: 100rem;
+
+    /* ── Shape: only circles are round ── */
+    --corner: 0;
+    --touch: 2.75rem;
+    --bar: 4rem;
+
+    /* ── Lines and dots in the drawings, in units that grow with the text ──
+       Kept thin: a wide line would hide whether the dots are really on it. */
+    --stroke-thin: 1;
+    --stroke: 2.5;
+    --stroke-string: 1.5;
+    --stroke-answer: 3;
+    /* The ink edge on each side of the yellow line and round each dot. */
+    --edge-answer: 1.25;
+    --dot: 5.5;
+    --edge-dot: 2;
+
+    /* ── Motion ── */
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --quick: 140ms;
+    --calm: 320ms;
+  }
+
+  /* ── The three looks: same designer, different material ── */
+  :root,
+  :root[data-look='popup'] {
+    --ground: var(--mint);
+    --sheet: var(--cobalt);
+    --sheet-2: #2f45f0;
+    --grid: rgb(255 255 255 / 0.16);
+    --string: var(--white);
+    --label: var(--white);
+    --label-edge: var(--ink);
+    --chip: var(--white);
+    --chip-hover: #e2fbf2;
+    --track: #d6f9eb;
+    --panel: var(--ground);
+  }
+  :root[data-look='kites'] {
+    --ground: #cdeaff;
+    --sheet: var(--ground);
+    --sheet-2: var(--ground);
+    --hill: #3fcb98;
+    --grid: transparent;
+    --string: var(--ink);
+    --label: var(--ink);
+    --label-edge: transparent;
+    --chip: var(--white);
+    --chip-hover: #e8f5ff;
+    --track: #e8f5ff;
+    --panel: var(--white);
+  }
+  :root[data-look='plain'] {
+    --ground: var(--white);
+    --sheet: #e9edff;
+    --sheet-2: var(--sheet);
+    --grid: #cbd3ff;
+    --string: var(--ink);
+    --label: var(--ink);
+    --label-edge: var(--sheet);
+    --chip: #e6eaff;
+    --chip-hover: #d3daff;
+    --track: #d3daff;
+    --panel: var(--white);
+  }
+  /* Controls need a tint on a white panel, and are cut from white on graph paper. */
+  :root[data-look='kites'] [data-panel] {
+    --chip: #d9efff;
+    --chip-hover: #c3e5ff;
+    --track: #c3e5ff;
+  }
+  :root[data-look='plain'] [data-stage] {
+    --chip: var(--white);
+  }
+}

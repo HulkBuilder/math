@@ -1,38 +1,42 @@
 ---
+import Looks from '../components/Looks.astro';
 import Figure from '../components/monge/Figure.astro';
 import Squares from '../components/Squares.astro';
+import Word from '../components/Word.astro';
 import { scene } from '../demos/monge/scenes';
 import { DEMOS } from '../demos/registry';
 import Base from '../layouts/Base.astro';
-import { link } from '../site';
+import { link, SITE } from '../site';
 import '../styles/stage.css';
 ---
 
-<Base>
-  <section class="hero blueprint">
-    <div class="words">
-      <h1>Geometry you can push around</h1>
-      <p>Draw three circles and drag them around. Their three dots stay on one straight line, and you can find out why.</p>
-      <a class="button primary" href={link('monge/')}>Draw three circles</a>
+<Base ownTitle>
+  <section class="hero" data-home>
+    <h1>{SITE.name}</h1>
+    <div class="say">
+      <p>Pull a <Word />. The three yellow dots never leave the line.</p>
+      <a class="button strong" href={link('monge/')}>Build it yourself</a>
     </div>
-    <svg class="monge-stage" data-preview role="img" aria-label="Three drifting circles. The gold line through their three dots always stays straight."></svg>
+    <div class="stage" data-stage role="group" aria-label="Three circles, three yellow dots and one line. Each circle can be moved.">
+      <div class="switch"><Looks /></div>
+      <noscript><p class="off">This page draws with JavaScript, which is turned off in this browser.</p></noscript>
+    </div>
   </section>
 
-  <section class="band">
+  <section class="band white">
     <div class="inner">
       <h2>Demos</h2>
       <ul>
         {
           DEMOS.map(({ slug, name, hook, about, ready }) => (
             <li>
-              <div class="picture">
-                {slug === 'monge' ? <Figure circles={scene('example', true)} label="" /> : <Squares />}
+              <div>
+                <h3>{ready ? <a href={link(`${slug}/`)}>{name}</a> : name}</h3>
+                <p class="hook">{hook}</p>
+                <p>{about}</p>
+                {!ready && <p>Coming next.</p>}
               </div>
-              <h3>{ready ? <a href={link(`${slug}/`)}>{hook}</a> : hook}</h3>
-              <p>
-                <strong>{name}.</strong> {about}
-              </p>
-              {!ready && <p class="next">Coming next</p>}
+              <div class="picture">{slug === 'monge' ? <Figure circles={scene('example', true)} label="" /> : <Squares />}</div>
             </li>
           ))
         }
@@ -42,94 +46,109 @@ import '../styles/stage.css';
 </Base>
 
 <script>
-  import { startPreview } from '../demos/monge/preview';
+  import { startHome } from '../demos/monge/home';
 
-  const preview = document.querySelector<SVGSVGElement>('[data-preview]');
-  if (preview) startPreview(preview);
+  const home = document.querySelector<HTMLElement>('[data-home]');
+  if (home) startHome(home);
 </script>
 
 <style>
   .hero {
-    position: relative;
     display: grid;
-    background: var(--blueprint);
-    color: #fff;
-    overflow: hidden;
-  }
-  .words {
-    position: relative;
-    z-index: 1;
-    padding: clamp(1.8rem, 5vw, 4rem) var(--gutter-end) 1.2rem var(--gutter-start);
+    grid-template-rows: auto auto minmax(20rem, 1fr);
+    /* The title shares its row with the menu in the bar. */
+    min-block-size: 100svh;
+    margin-block-start: calc(var(--bar) * -1);
   }
   h1 {
-    max-inline-size: 11ch;
-    font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5.2rem);
-    line-height: 1;
+    padding: var(--space-4) var(--gutter-end) 0 var(--gutter-start);
+    font-size: var(--size-title);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    word-spacing: normal;
+    text-wrap: wrap;
   }
-  .words p {
-    max-inline-size: 34ch;
-    margin: 1rem 0 1.4rem;
-    font-size: 1.2rem;
-    line-height: 1.45;
+  .say {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-3) var(--gutter-end) var(--space-3) var(--gutter-start);
+    font-size: var(--size-lead);
+    line-height: 1.35;
   }
-  .hero .monge-stage {
-    inline-size: 100%;
-    block-size: clamp(17rem, 46svh, 40rem);
+  .stage {
+    min-block-size: 20rem;
   }
-  /* Wide screens: the words lie on the grid, and the picture keeps to the right of them. */
-  @media (min-width: 40rem) and (orientation: landscape) {
+  .switch {
+    position: absolute;
+    z-index: 1;
+    inset: var(--space-2) auto auto var(--gutter-start);
+  }
+  .off {
+    padding: 5rem var(--gutter);
+  }
+  /* Phones: the name takes two lines beside the menu, and the button waits under the thumb. */
+  @media (max-width: 43.99rem) {
     .hero {
-      align-items: center;
-      min-block-size: clamp(17rem, calc(90svh - var(--header)), 90rem);
-    }
-    .words {
-      inline-size: 38%;
-      padding-inline-end: 0;
+      position: relative;
     }
     h1 {
-      font-size: clamp(2.1rem, 0.4rem + 4.4vw, 5.2rem);
+      max-inline-size: 5.9em;
+      font-size: min(calc((100vw - 2 * var(--gutter) - 6.8rem) / 5.75), 4.5rem);
     }
-    .hero .monge-stage {
+    .say .button {
       position: absolute;
-      inset: 0;
-      block-size: 100%;
+      z-index: 1;
+      inset: auto var(--gutter-end) max(var(--space-3), env(safe-area-inset-bottom)) auto;
     }
   }
+
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: 2.4rem;
-    margin: 1.8rem 0 0;
+    gap: var(--space-6);
+    margin: var(--space-5) 0 0;
     padding: 0;
     list-style: none;
   }
   li {
     position: relative;
-  }
-  .picture {
-    margin-block-end: 1.1rem;
-    border-radius: 0.9rem;
-    background: var(--blueprint);
-    overflow: hidden;
-  }
-  .picture :global(svg) {
-    display: block;
-    inline-size: 100%;
-    aspect-ratio: 16 / 10;
+    display: grid;
+    gap: var(--space-4) var(--space-6);
+    align-items: center;
   }
   h3 {
-    font-size: 1.6rem;
+    font: 400 var(--size-h2) / var(--line-heading) var(--font-heading);
+    letter-spacing: var(--track-heading);
+    word-spacing: var(--words-heading);
   }
-  /* The whole card is the link. */
+  /* The whole row is the link. */
   h3 a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
-  li p {
-    margin: 0.4rem 0 0;
+  .hook {
+    margin-block: var(--space-3) var(--space-1);
+    font-size: var(--size-lead);
+    font-weight: var(--weight-strong);
   }
-  .next {
-    color: var(--quiet);
+  li p {
+    max-inline-size: var(--measure);
+  }
+  .picture {
+    background: var(--cobalt);
+    --string: var(--white);
+  }
+  .picture :global(svg) {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  @media (min-width: 50rem) {
+    li {
+      grid-template-columns: 2fr 3fr;
+    }
   }
 </style>

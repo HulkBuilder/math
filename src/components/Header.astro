@@ -2,32 +2,28 @@
 import { DEMOS } from '../demos/registry';
 import { link, SITE } from '../site';
 
+interface Props {
+  /** Leave the name out until the page's own large title has scrolled away. */
+  quiet?: boolean;
+}
+const { quiet = false } = Astro.props;
 const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
 ---
 
-<header>
-  <a class="brand" href={link()}>
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="11" cy="21" r="7"></circle>
-      <circle cx="24" cy="20" r="4"></circle>
-      <path d="M2 11 30 4"></path>
-    </svg>
-    {SITE.name}
-  </a>
-  <button class="menu" type="button" popovertarget="demo-menu">Demos</button>
+<header data-quiet={quiet || undefined}>
+  <a class="brand" href={link()}>{SITE.name}</a>
+  <button class="button menu" type="button" popovertarget="demo-menu">Demos</button>
   <nav id="demo-menu" popover aria-label="Demos">
     <ul>
       {
-        DEMOS.map(({ slug, name, ready }) => (
+        DEMOS.map(({ slug, short, ready }) => (
           <li>
             {ready ? (
               <a href={link(`${slug}/`)} aria-current={isCurrent(slug) ? 'page' : undefined}>
-                {name}
+                {short}
               </a>
             ) : (
-              <span>
-                {name} (coming next)
-              </span>
+              <span>{short}, coming next</span>
             )}
           </li>
         ))
@@ -35,6 +31,16 @@ const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
     </ul>
   </nav>
 </header>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('header[data-quiet]');
+  const title = document.querySelector('h1');
+  if (bar && title) {
+    new IntersectionObserver(([entry]) => (bar.dataset.quiet = String(!!entry?.isIntersecting)), {
+      rootMargin: `-${bar.offsetHeight / 2}px 0px 0px`,
+    }).observe(title);
+  }
+</script>
 
 <style>
   header {
@@ -44,35 +50,40 @@ const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    block-size: var(--header);
+    gap: var(--space-3);
+    block-size: var(--bar);
     padding-inline: var(--gutter-start) var(--gutter-end);
-    background: var(--blueprint-deep);
-    color: #fff;
+    background: var(--ground);
+    transition: background-color var(--calm) var(--ease-out);
   }
   .brand {
-    display: flex;
+    display: grid;
     align-items: center;
-    gap: 0.6rem;
-    min-block-size: 2.75rem;
-    font: 600 1.3rem/1 var(--font-display);
-    color: inherit;
+    min-block-size: var(--touch);
+    font: 400 1.3rem/1 var(--font-heading);
+    letter-spacing: var(--track-heading);
+    word-spacing: var(--words-heading);
+    white-space: nowrap;
     text-decoration: none;
+    transition:
+      opacity var(--quick) var(--ease-out),
+      visibility var(--quick);
   }
-  .brand svg {
-    inline-size: 1.9rem;
-    fill: var(--circle-b);
+  /* The large title shares this row, so the bar must not cover it. */
+  header[data-quiet]:not([data-quiet='false']) {
+    background: none;
+    pointer-events: none;
   }
-  .brand circle:first-child {
-    fill: var(--circle-a);
+  header[data-quiet]:not([data-quiet='false']) .brand {
+    opacity: 0;
+    visibility: hidden;
   }
-  .brand path {
-    stroke: var(--gold);
-    stroke-width: 3;
-    stroke-linecap: round;
+  header > :is(button, nav) {
+    pointer-events: auto;
   }
   ul {
     display: flex;
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -80,32 +91,28 @@ const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
   li > * {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    min-block-size: 2.75rem;
-    padding-inline: 0.9rem;
-    color: inherit;
+    min-block-size: var(--touch);
+    padding-inline: var(--space-3);
+    background: var(--chip);
+    font-weight: var(--weight-strong);
     text-decoration: none;
-  }
-  a[aria-current] {
-    text-decoration: underline var(--gold) 0.18rem;
-    text-underline-offset: 0.45rem;
-  }
-  li a:hover {
-    text-decoration: underline 0.12rem;
-    text-underline-offset: 0.45rem;
+    transition: background-color var(--quick) var(--ease-out);
   }
   li span {
-    color: #b9cdf7;
+    background: none;
+    font-weight: var(--weight-text);
+  }
+  a[aria-current] {
+    background: var(--control);
+    color: var(--control-text);
+  }
+  @media (hover: hover) {
+    li a:not([aria-current]):hover {
+      background: var(--chip-hover);
+    }
   }
   .menu {
     display: none;
-    min-block-size: 2.75rem;
-    padding-inline: 1rem;
-    border: 0;
-    border-radius: 0.6rem;
-    background: rgb(255 255 255 / 0.14);
-    color: inherit;
-    font: 600 1rem/1 var(--font-body);
   }
 
   /* Wide screens show the menu in the bar, so the popover is just a row. */
@@ -123,20 +130,27 @@ const isCurrent = (slug: string) => Astro.url.pathname === link(`${slug}/`);
   }
   @media (max-width: 43.99rem) {
     .menu {
-      display: block;
+      display: inline-flex;
     }
     nav {
-      inset: calc(var(--header) + 0.5rem) var(--gutter-end) auto auto;
+      inset: var(--bar) var(--gutter-end) auto auto;
       margin: 0;
-      padding: 0.5rem;
+      padding: var(--space-2);
       border: 0;
-      border-radius: 0.9rem;
-      background: var(--blueprint-deep);
-      color: #fff;
-      box-shadow: 0 0.15rem 0.4rem rgb(4 14 40 / 0.4);
+      background: var(--ink);
+      color: var(--white);
     }
     ul {
       flex-direction: column;
+      gap: 0;
+    }
+    li > *,
+    li a[aria-current] {
+      background: none;
+      color: inherit;
+    }
+    li a[aria-current] {
+      text-decoration: underline;
     }
   }
 </style>

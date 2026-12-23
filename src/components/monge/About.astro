@@ -14,7 +14,7 @@ const life = [
 ] as const;
 ---
 
-<section class="band coral" id="about">
+<section class="band" id="about">
   <div class="inner">
     <div class="lead">
       <figure>
@@ -57,16 +57,9 @@ const life = [
 </section>
 
 <style>
-  .coral {
-    background: var(--circle-a);
-    color: var(--on-circle);
-  }
-  a {
-    color: inherit;
-  }
   .lead {
     display: grid;
-    gap: 1.8rem clamp(2rem, 5vw, 4.5rem);
+    gap: var(--space-5) var(--space-6);
     align-items: center;
   }
   @media (min-width: 50rem) {
@@ -84,36 +77,48 @@ const life = [
     mix-blend-mode: multiply;
   }
   figcaption {
-    margin-block-start: 0.4rem;
-    font-size: 0.95rem;
+    margin-block-start: var(--space-2);
+    font-size: var(--size-small);
   }
   .lead p {
-    margin: 1rem 0 0;
+    max-inline-size: var(--measure);
+    margin-block-start: var(--space-3);
     font-size: 1.15rem;
   }
   dl {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 1.8rem 2.2rem;
-    margin: clamp(2rem, 5vw, 3.5rem) 0 0;
+    gap: var(--space-3) var(--space-6);
+    margin: var(--space-6) 0 0;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, var(--measure));
+    align-items: baseline;
+  }
+  @media (min-width: 60rem) {
+    dl {
+      grid-template-rows: repeat(4, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
   }
   dt {
-    font: 600 1.7rem/1.1 var(--font-display);
+    font: 400 1.35rem/1 var(--font-heading);
   }
   dd {
-    margin: 0.3rem 0 0;
+    margin: 0;
   }
   .sources {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 2rem;
-    margin: 2rem 0 0;
+    gap: 0 var(--space-5);
+    margin: var(--space-5) 0 0;
     padding: 0;
     list-style: none;
   }
   .sources a {
     display: inline-flex;
     align-items: center;
-    min-block-size: 2.75rem;
+    min-block-size: var(--touch);
   }
 </style>
