@@ -66,7 +66,7 @@ Everything is cool except the answer.
 - **Green** (#1fc48b): circle A. **White**: circle B. **Sky** (#6ec3ff): circle C.
 - **Yellow** (#ffc700): the answer.
 
-**The Answer Rule.** Yellow is only for the answer: the dots, the line, and the button that draws them. It is the one warm colour on the site, so the eye goes there first. In "On the dot" the dot turns yellow only when it is exactly on the point.
+**The Answer Rule.** Yellow is only for the answer: the dots, the line, and the button that draws them. It is the one warm colour on the site, so the eye goes there first. In "On the dot" the dot turns yellow only when it is exactly on the point. In "Pythagoras" the mark in the corner is yellow only while the angle is right.
 
 **The One Shade Rule.** Each shape has its colour and one shade. The shade is a fold on the paper cone and a sewn panel on the kite.
 

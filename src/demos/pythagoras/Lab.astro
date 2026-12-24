@@ -1,0 +1,121 @@
+---
+import '../../styles/lab.css';
+import '../../styles/stage.css';
+import './pythagoras.css';
+import Looks from '../../components/Looks.astro';
+---
+
+<section class="lab" id="lab" data-pythagoras data-guess data-step="build">
+  <div class="intro" data-panel>
+    <h1>Pythagoras’ theorem</h1>
+    <p>Two squares fill a third. Every time?</p>
+  </div>
+
+  <div class="stage" data-stage role="group" aria-label="The drawing. Pull the three corners of the triangle.">
+    <div class="tools" data-over-stage>
+      <Looks />
+    </div>
+    <p class="engine" data-gpu></p>
+    <noscript>
+      <p class="off">This page draws with JavaScript, which is turned off in this browser.</p>
+    </noscript>
+  </div>
+
+  <div class="panel" data-panel>
+    <div class="prompt" aria-live="polite">
+      <h2 data-prompt-title>Three dots on a circle</h2>
+      <p data-prompt-body>Pull the third one along: its corner stays square.</p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="button strong" data-action="build">
+        Build a square on each side
+      </button>
+      <button type="button" class="button answer" data-action="fit">
+        Fit them in
+      </button>
+      <button type="button" class="button strong" data-action="loosen">
+        Let the corner loose
+      </button>
+      <button type="button" class="button strong" data-action="tighten">
+        Back on the circle
+      </button>
+      <button type="button" class="button" data-action="back">
+        Take them out
+      </button>
+      <button type="button" class="button" data-action="reset">
+        Start over
+      </button>
+    </div>
+
+    <dl class="gap">
+      <div>
+        <dt>Small squares</dt>
+        <dd data-small></dd>
+      </div>
+      <div>
+        <dt>Big square</dt>
+        <dd data-large></dd>
+      </div>
+      <div>
+        <dt>Left over</dt>
+        <dd>
+          <strong data-spare></strong>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="slider">
+      <label for="fit">Move the pieces yourself</label>
+      <input id="fit" type="range" min="0" max="1" step="any" value="0" data-fit />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startPythagoras } from './main';
+
+  const lab = document.querySelector<HTMLElement>('[data-pythagoras]');
+  if (lab) startPythagoras(lab);
+</script>
+
+<style>
+  /* A long name in a narrow panel: shrink it until it fits. */
+  .intro {
+    container-type: inline-size;
+  }
+  h1 {
+    font-size: min(var(--size-h1), 13.5cqi);
+  }
+  .off {
+    padding: 5rem var(--gutter);
+  }
+  .actions .button {
+    padding-inline: var(--space-3);
+  }
+  .gap {
+    display: grid;
+    justify-content: stretch;
+    margin: 0;
+  }
+  .gap div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .slider {
+    --c: var(--circle-b);
+  }
+  [data-guess] .gap,
+  [data-step='build'] :is([data-action]:not([data-action='build']), .gap, .slider),
+  [data-step='fit'] :is([data-action='build'], [data-action='loosen'], [data-action='tighten'], [data-action='back']),
+  [data-step='full'] :is([data-action='build'], [data-action='fit'], [data-action='tighten']),
+  [data-step='loose'] :is([data-action='build'], [data-action='fit'], [data-action='loosen'], [data-action='back'], .slider) {
+    display: none;
+  }
+</style>

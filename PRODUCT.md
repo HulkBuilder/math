@@ -24,7 +24,7 @@ Opened from a shared link or a search, often on a phone or tablet, by touch. Pub
 
 ## Capabilities and Constraints
 
-- Live demos: Monge's theorem, and On the dot (what a point is, and what exact means). Next: Pythagoras' theorem, showing how the squares fit together. More will follow, listed in the header menu.
+- Live demos: Monge's theorem, On the dot (what a point is, and what exact means), and Pythagoras' theorem (two squares, cut into five pieces, fill a third). `docs/MATH-MASTER-PLAN.md` lists what follows.
 - Monge demo: draw three circles, wrap each pair, join the dots, then drag circles, dots or the line. One size slider each for Circle A, Circle B and Circle C. Three looks: a 3D pop-up book, kites for the youngest, and plain lines on graph paper. An information section about Gaspard Monge.
 - Fully static Astro 7 site with TypeScript 7. No server. All drawing runs on the visitor's own device, using WebGPU with WebGL 2 as fallback.
 - Python (managed by uv) proves the theorems and writes reference answers for the tests. It does not run on the site.
@@ -42,9 +42,10 @@ Opened from a shared link or a search, often on a phone or tablet, by touch. Pub
 ## Evidence on Hand
 
 - `src/demos/monge/`: working demo and geometry, tested against 200 high-precision cases.
-- `python/`: symbolic proof of Monge's theorem.
+- `python/`: symbolic proofs of what each demo claims.
 - `src/assets/gaspard-monge.jpg`: 1820 portrait, Rijksmuseum, CC0.
-- Biography facts checked against MacTutor and Wikipedia.
+- `src/assets/babylonian-square.jpg`: tablet YBC 7289, Yale Peabody Museum, CC0.
+- Biography facts checked against MacTutor, Wikipedia and the Stanford Encyclopedia of Philosophy.
 - There are no testimonials, user numbers, school partners or press. Do not invent any.
 
 ## Product Principles

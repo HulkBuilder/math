@@ -1,0 +1,226 @@
+---
+/** The cut, drawn with the same maths as the live drawing. */
+import { add, type Vec } from '../../base/maths/plane';
+import { middle, outline, pieces, tiles, triangle } from './geometry';
+import { SHAPES, shapeOf } from './shapes';
+
+const corners = triangle(shapeOf(SHAPES['three-four-five']));
+const squares = tiles(corners);
+const [small, ...four] = pieces(corners);
+const at = ({ x, y }: Vec) => `${(x * 200).toFixed(1)} ${(y * 200).toFixed(1)}`;
+const path = (points: readonly Vec[]) => `M${points.map(at).join('L')}Z`;
+const line = (points: readonly Vec[]) => path(points).slice(0, -1);
+/** The four places where the cuts reach the edge. The first and third are the ends of one cut. */
+const ends = four.map((piece) => piece.corners[1]!);
+const centre = four[0]!.corners[0]!;
+const placed = [small!, ...four].map(({ side, corners: shape, by }) => ({ side, shape: shape.map((p) => add(p, by)) }));
+const goal = middle(squares.QR);
+/** The big square stands beside the triangle here, so both can be read at once. */
+const beside = { x: 1.62 - goal.x, y: -0.12 - goal.y };
+const fill = { PQ: 'var(--circle-b)', PR: 'var(--circle-c)' };
+---
+
+<section class="band cobalt" id="why">
+  <div class="inner">
+    <div class="head">
+      <h2>Why it always fits</h2>
+      <fieldset class="choice">
+        <legend class="unseen">Explain it</legend>
+        <label>
+          <input type="radio" name="why-level" value="words" checked />
+          <span>In plain words</span>
+        </label>
+        <label>
+          <input type="radio" name="why-level" value="algebra" />
+          <span>With algebra</span>
+        </label>
+      </fieldset>
+    </div>
+
+    <div class="columns">
+      <figure>
+        <svg viewBox="-215 -245 650 372" role="img" aria-labelledby="cut-caption">
+          <path d={path(outline(squares.PR))} fill="var(--circle-c)"></path>
+          <path d={path(outline(squares.PQ))} fill="var(--circle-b)"></path>
+          <path d={path(Object.values(corners))} fill="var(--ink)"></path>
+          <g fill="none" stroke="var(--ink)" stroke-width="2">
+            <path d={line([ends[0]!, ends[2]!])}></path>
+            <path d={line([ends[1]!, ends[3]!])}></path>
+          </g>
+          <path d={line([corners.Q, corners.R])} fill="none" stroke="var(--answer)" stroke-width="4"></path>
+          <path d={line([ends[0]!, ends[2]!])} fill="none" stroke="var(--answer)" stroke-width="4"></path>
+          <circle cx={centre.x * 200} cy={centre.y * 200} r="5" fill="var(--white)" stroke="var(--ink)" stroke-width="2"></circle>
+          {placed.map(({ side, shape }) => (
+            <path
+              d={path(shape.map((p) => add(p, beside)))}
+              fill={fill[side]}
+              stroke="var(--ink)"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          ))}
+          <g fill="var(--white)" font-size="24" text-anchor="middle">
+            <text x="0" y="36">
+              the long side
+            </text>
+            <text x={(goal.x + beside.x) * 200} y={(goal.y + beside.y) * 200 + 138}>
+              the big square
+            </text>
+          </g>
+        </svg>
+        <figcaption id="cut-caption">
+          The two yellow lines run in the same direction and are equally long. One is the long side of the triangle, the other is
+          a cut through the larger of the two small squares.
+        </figcaption>
+      </figure>
+
+      <ol class="words">
+        <li>
+          <h3>Cut through the middle, twice</h3>
+          <p>
+            Take the larger of the two small squares. Make one cut in the direction of the long side, and one straight across it.
+          </p>
+        </li>
+        <li>
+          <h3>Each cut is as long as the long side</h3>
+          <p>
+            The triangle and the square share a side. So the cut and the long side cross the same width, at the same slant, and
+            are equally long. The second cut is the first one, turned by a quarter.
+          </p>
+        </li>
+        <li>
+          <h3>Put the four pieces into the corners</h3>
+          <p>
+            The middle halves both cuts, so each piece has two edges of half the long side, with a right angle between them. In
+            the corners of the big square, two halves always meet and fill an edge.
+          </p>
+        </li>
+        <li>
+          <h3>Look at the hole</h3>
+          <p>
+            Every piece has one longer and one shorter edge left. The difference between them is exactly the shortest side of the
+            triangle. That is how wide the hole is, so the smallest square drops right in.
+          </p>
+        </li>
+      </ol>
+
+      <div class="algebra">
+        <p>
+          Call the sides <i>a</i>, <i>b</i> and <i>c</i>, with <i>c</i> the long one and <i>b</i> at least as long as <i>a</i>.
+          The cut leans away from side <i>b</i> as much as <i>c</i> does, so it rises by <i>a</i> on its way across the square. It
+          meets the edges <math><mfrac><mi>a</mi><mn>2</mn></mfrac></math> above and below their middles. The outer edges of a
+          piece are then
+        </p>
+        <div class="formula">
+          <math display="block">
+            <mfrac><mrow><mi>b</mi><mo>+</mo><mi>a</mi></mrow><mn>2</mn></mfrac>
+            <mspace width="1em"></mspace><mtext>and</mtext><mspace width="1em"></mspace>
+            <mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mn>2</mn></mfrac>
+          </math>
+        </div>
+        <p>Around the hole, a long edge runs past a short one, so the hole is this wide:</p>
+        <div class="formula">
+          <math display="block">
+            <mfrac><mrow><mi>b</mi><mo>+</mo><mi>a</mi></mrow><mn>2</mn></mfrac><mo>−</mo>
+            <mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mn>2</mn></mfrac><mo>=</mo><mi>a</mi>
+          </math>
+        </div>
+        <p>
+          The four pieces are the square on <i>b</i> and the hole is the square on <i>a</i>. Together they are the square on{' '}
+          <i>c</i>:
+        </p>
+        <div class="formula">
+          <math display="block">
+            <msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup>
+          </math>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns more">
+      <div>
+        <h3>Why the corner on the circle is right</h3>
+        <p>
+          Draw a line from the middle of the circle to the corner. It makes two triangles, and each has two equal sides, because
+          all dots are equally far from the middle. So each has two equal angles. The four angles add up to half a turn, and the
+          corner has one of each kind. That is half of half a turn: a right angle.
+        </p>
+      </div>
+      <div>
+        <h3>Why it needs a right angle</h3>
+        <p>
+          Close the corner a little and its two sides stay the same, but their ends come closer together. The big square shrinks
+          and the small ones do not, so there is too much. Open the corner and there is too little. Only a right angle is in
+          between.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+  }
+  .columns {
+    display: grid;
+    gap: var(--space-5) var(--space-6);
+    margin-block-start: var(--space-5);
+  }
+  @media (min-width: 60rem) {
+    .columns {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .more {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  figure {
+    margin: 0;
+  }
+  figure svg {
+    display: block;
+    inline-size: 100%;
+    font-family: var(--font-heading);
+  }
+  figcaption,
+  .more p {
+    max-inline-size: var(--measure);
+    margin-block-start: var(--space-3);
+  }
+  ol {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding-inline-start: 2rem;
+  }
+  li::marker {
+    font: 400 1.2rem/1 var(--font-heading);
+  }
+  li p {
+    margin-block-start: var(--space-1);
+  }
+  .algebra {
+    display: none;
+  }
+  .formula {
+    margin-block: var(--space-3);
+    padding-block: var(--space-2);
+    overflow-x: auto;
+    font-size: 1.25rem;
+  }
+  math {
+    font-family: var(--font-math);
+  }
+  #why:has([value='algebra']:checked) .words {
+    display: none;
+  }
+  #why:has([value='algebra']:checked) .algebra {
+    display: block;
+  }
+</style>

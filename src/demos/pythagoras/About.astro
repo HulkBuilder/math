@@ -1,0 +1,108 @@
+---
+import { Image } from 'astro:assets';
+import tablet from '../../assets/babylonian-square.jpg';
+import { link } from '../../site';
+---
+
+<section class="band" id="about">
+  <div class="inner">
+    <div class="lead">
+      <figure>
+        <div class="photo">
+          <Image
+            src={tablet}
+            alt="A round clay tablet. A square and its two diagonals are pressed into it, with small wedge-shaped numbers along one diagonal."
+            widths={[400, 800, 1240]}
+            sizes="(min-width: 50rem) 38vw, 92vw"
+          />
+        </div>
+        <figcaption>
+          Clay tablet YBC 7289. Photo by A. Urcia,{' '}
+          <a href="https://commons.wikimedia.org/wiki/File:YBC-7289-OBV-REV.jpg">Yale Peabody Museum</a>
+        </figcaption>
+      </figure>
+      <div>
+        <h2>Older than Pythagoras</h2>
+        <p>
+          Someone in Babylonia, probably a student, pressed this square into clay between 1800 and 1600 BC. The numbers say that
+          its sides are 30 and its diagonal is 42.4264. That is less than one part in a million off, and it takes this theorem to
+          know it.
+        </p>
+        <p>
+          Pythagoras lived more than a thousand years later. He was born on the Greek island of Samos around 570 BC and moved to
+          Croton, in the south of Italy, when he was about forty. He wrote nothing down, and historians think it is not likely
+          that he was the first to prove the theorem that has his name.
+        </p>
+        <p>
+          The five pieces on this page are the idea of Henry Perigal, who kept the books for a London stockbroker and did geometry
+          for fun. He had them printed on his business cards, and they are carved on his gravestone.
+        </p>
+        <p>
+          The number on the tablet comes very close to √2, but it is not on the dot.{' '}
+          <a href={link('point/')}>See what that means</a>
+        </p>
+      </div>
+    </div>
+
+    <ul class="sources" aria-label="Read more">
+      <li>
+        <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_Pythagoras/">
+          The theorem in Babylonia, at MacTutor
+        </a>
+      </li>
+      <li>
+        <a href="https://plato.stanford.edu/entries/pythagoras/">Pythagoras, in the Stanford Encyclopedia</a>
+      </li>
+      <li>
+        <a href="https://en.wikipedia.org/wiki/Henry_Perigal">Henry Perigal on Wikipedia</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .lead {
+    display: grid;
+    gap: var(--space-5) var(--space-6);
+    align-items: center;
+  }
+  @media (min-width: 50rem) {
+    .lead {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+  }
+  figure {
+    margin: 0;
+  }
+  .photo {
+    background: var(--ink);
+  }
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    /* The black around the tablet takes the colour of the ink behind it. */
+    mix-blend-mode: screen;
+  }
+  figcaption {
+    margin-block-start: var(--space-2);
+    font-size: var(--size-small);
+  }
+  .lead p {
+    max-inline-size: var(--measure);
+    margin-block-start: var(--space-3);
+  }
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sources a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch);
+  }
+</style>

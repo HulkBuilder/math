@@ -129,7 +129,7 @@ import '../../styles/stage.css';
 </script>
 ```
 
-For a full example with 3D and touch, read `src/demos/point/`. It is the shorter of the two.
+For a full example with 3D and touch, read `src/demos/point/` or `src/demos/pythagoras/`.
 
 ## What you can build on
 

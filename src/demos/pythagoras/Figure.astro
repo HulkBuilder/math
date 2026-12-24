@@ -1,0 +1,65 @@
+---
+/** A still drawing of a triangle and its squares, made with the same maths as the live one. */
+import { mix, scale, add, sub, type Vec } from '../../base/maths/plane';
+import { emptied, middle, outline, pieces, printed, type Shape, tiles, triangle } from './geometry';
+
+interface Props {
+  label: string;
+  shape: Shape;
+  /** Little squares in the big one. Leave it out for no printed lines. */
+  big?: number;
+  /** Show the five pieces in the big square. */
+  full?: boolean;
+  /** The part of the page to show. */
+  view?: string;
+  /** A corner off the circle, with the square that holds what the small ones hold. */
+  loose?: boolean;
+}
+const { label, shape, big, full = false, loose = false, view = '-165 -122 330 240' } = Astro.props;
+const corners = triangle(shape);
+const squares = tiles(corners);
+const SIZE = 100;
+const path = (points: readonly Vec[]) =>
+  `M${points.map((p) => `${(p.x * SIZE).toFixed(2)} ${(p.y * SIZE).toFixed(2)}`).join('L')}Z`;
+const fills = { PQ: 'var(--circle-b)', PR: 'var(--circle-c)' };
+const placed = full ? pieces(corners).map((piece) => ({ ...piece, corners: piece.corners.map((p) => add(p, piece.by)) })) : [];
+/** An empty place has nothing printed on it. */
+const lines = big
+  ? (full ? [] : (['PQ', 'PR', 'QR'] as const)).flatMap((side) =>
+      printed(squares[side], outline(squares[side]), 1 / Math.sqrt(big)),
+    )
+  : [];
+const { P, Q, R } = corners;
+const mark = [mix(P, Q, 0.12), add(P, add(scale(sub(Q, P), 0.12), scale(sub(R, P), 0.12))), mix(P, R, 0.12)];
+const answer = loose ? Math.hypot(squares.PQ.size, squares.PR.size) / 2 : 0.5;
+const centre = middle(squares.QR);
+const yellow = [
+  { x: -answer, y: -answer },
+  { x: answer, y: -answer },
+  { x: answer, y: answer },
+  { x: -answer, y: answer },
+].map((p) => add(centre, p));
+---
+
+<svg viewBox={view} role="img" aria-label={label}>
+  <path d={path(outline(squares.QR))} fill="var(--circle-a)"></path>
+  {(['PQ', 'PR'] as const).map((side) =>
+    full ? (
+      <path d={path(emptied(squares[side])).slice(0, -1)} fill="none" stroke="var(--white)" stroke-dasharray="4 4" />
+    ) : (
+      <path d={path(outline(squares[side]))} fill={fills[side]} />
+    ),
+  )}
+  {lines.length > 0 && <path d={lines.map(path).join('')} fill="none" stroke="var(--ink)" stroke-width="0.6" opacity="0.45" />}
+  <path d={path([P, Q, R])} fill="var(--ink)"></path>
+  {placed.map(({ side, corners: shape }) => (
+    <path d={path(shape)} fill={fills[side]} stroke="var(--ink)" stroke-linejoin="round" />
+  ))}
+  {!loose && <path d={path(mark).slice(0, -1)} fill="none" stroke="var(--answer)" stroke-width="1.6" />}
+  {(full || loose) && (
+    <>
+      <path d={path(yellow)} fill="none" stroke="var(--ink)" stroke-width="4" />
+      <path d={path(yellow)} fill="none" stroke="var(--answer)" stroke-width="2.4" />
+    </>
+  )}
+</svg>

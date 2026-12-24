@@ -1,0 +1,61 @@
+/* ── Pythagoras: the squares, the patchwork kites and the circle ── */
+@layer base {
+  .drawing.pythagoras .patch {
+    --c: var(--circle-b);
+    --c2: var(--circle-b-shade);
+  }
+  .drawing.pythagoras .patch.PR {
+    --c: var(--circle-c);
+    --c2: var(--circle-c-shade);
+  }
+  .drawing.pythagoras .patch.QR {
+    --c: var(--circle-a);
+    --c2: var(--circle-a-shade);
+  }
+  .drawing.pythagoras .face {
+    fill: var(--c);
+  }
+  .drawing.pythagoras .print {
+    fill: none;
+    stroke: var(--ink);
+    stroke-opacity: 0.3;
+    stroke-width: calc(var(--u) * var(--stroke-thin));
+  }
+  .drawing.pythagoras.kites .print {
+    fill: var(--c2);
+    fill-opacity: 0.55;
+    stroke: none;
+  }
+  .drawing.pythagoras .rim {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: calc(var(--u) * var(--stroke-string));
+    stroke-linejoin: round;
+  }
+  .drawing.pythagoras .home {
+    fill: none;
+    stroke: var(--string);
+    stroke-width: calc(var(--u) * var(--stroke-thin));
+    stroke-dasharray: calc(var(--u) * 5) calc(var(--u) * 5);
+  }
+  .drawing.pythagoras .triangle {
+    fill: var(--ink);
+  }
+  .drawing.pythagoras :is(.ring, .strings) {
+    fill: none;
+    stroke: var(--string);
+    stroke-width: calc(var(--u) * var(--stroke-string));
+  }
+  .drawing.pythagoras .angle {
+    fill: none;
+    stroke: var(--white);
+    stroke-width: calc(var(--u) * var(--stroke));
+  }
+  .drawing.pythagoras .angle.exact {
+    stroke: var(--answer);
+  }
+  .drawing.pythagoras :is(.answer, .answer-edge) {
+    fill: none;
+    stroke-linejoin: miter;
+  }
+}

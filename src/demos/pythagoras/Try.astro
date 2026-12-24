@@ -1,0 +1,100 @@
+---
+import { link } from '../../site';
+import Figure from './Figure.astro';
+import { SHAPES, shapeOf } from './shapes';
+---
+
+<section class="band white" id="try">
+  <div class="inner">
+    <h2>Try to spoil it</h2>
+    <ul>
+      <li>
+        <div class="picture">
+          <Figure
+            shape={shapeOf(SHAPES['three-four-five'])}
+            big={25}
+            label="A triangle with sides of 3, 4 and 5. Its squares hold 9, 16 and 25 little squares."
+          />
+        </div>
+        <h3>Use only whole numbers</h3>
+        <p>
+          Sides of 3, 4 and 5 give squares of 9, 16 and 25. Builders still use these three numbers to check a right angle with
+          nothing but a tape measure.
+        </p>
+        <button type="button" class="button" data-shape="three-four-five">
+          Set up 3, 4 and 5
+        </button>
+      </li>
+      <li>
+        <div class="picture">
+          <Figure
+            shape={shapeOf(SHAPES.equal)}
+            big={50}
+            full
+            label="A triangle with two equal sides. One small square is cut into four triangles around the other."
+          />
+        </div>
+        <h3>Make two sides the same</h3>
+        <p>
+          25 and 25 make 50. But which number times itself is 50? Seven is too small, and the digits of the right one never end.{' '}
+          <a href={link('point/#ways')}>You can still land on it exactly.</a>
+        </p>
+        <button type="button" class="button" data-shape="equal">
+          Set up 5 and 5
+        </button>
+      </li>
+      <li>
+        <div class="picture">
+          <Figure
+            shape={{ turn: 0, apex: { x: -0.05, y: -0.63 } }}
+            loose
+            label="A triangle whose top corner is too narrow. The yellow square is larger than the big green one."
+          />
+        </div>
+        <h3>Pull the corner off the circle</h3>
+        <p>
+          Now it is not a right angle any more. A yellow square shows how much the two small ones hold. Where does it fit again?
+        </p>
+        <button type="button" class="button" data-shape="loose">
+          Let the corner loose
+        </button>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    column-gap: 0;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    /* The same four rows for all three, so pictures and buttons line up. */
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    justify-items: start;
+    margin-block-end: var(--space-5);
+  }
+  .picture {
+    inline-size: 100%;
+    margin-block-end: var(--space-4);
+    background: var(--cobalt);
+  }
+  .picture :global(svg) {
+    display: block;
+    inline-size: 100%;
+  }
+  h3,
+  p {
+    padding-inline-end: var(--space-5);
+  }
+  p {
+    margin-block: var(--space-1) var(--space-3);
+    align-self: start;
+  }
+</style>

@@ -1,6 +1,6 @@
 # SPATIAL MATH
 
-Interactive geometry demos for kids and adults. Static Astro site on GitHub Pages. `PRODUCT.md` says who it is for, `README.md` says how to run it, `CONTRIBUTING.md` how to add a demo.
+Interactive geometry demos for kids and adults. Static Astro site on GitHub Pages. `PRODUCT.md` says who it is for, `docs/MATH-MASTER-PLAN.md` what comes next, `README.md` says how to run it, `CONTRIBUTING.md` how to add a demo.
 
 ## Structure
 

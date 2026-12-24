@@ -24,6 +24,7 @@ export class GpuStage {
   onLost: () => void = () => {};
   readonly #camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW);
   readonly #renderer: THREE.WebGPURenderer;
+  #again: ReturnType<typeof setTimeout> | undefined;
 
   /** Start the graphics chip. Rejects when the device can offer neither WebGPU nor WebGL 2. */
   static async create<T extends GpuStage>(
@@ -54,6 +55,7 @@ export class GpuStage {
   }
 
   show(visible: boolean): void {
+    if (!visible) clearTimeout(this.#again);
     this.#renderer.domElement.style.display = visible ? '' : 'none';
   }
 
@@ -71,10 +73,16 @@ export class GpuStage {
   /** Draw one picture now. Call it only when something has changed. */
   protected render(view: View, screen: Screen): void {
     this.#aim(view, screen);
-    this.#renderer.render(this.scene, this.#camera);
+    const paint = () => void this.#renderer.render(this.scene, this.#camera);
+    paint();
+    // Safari's engine can hold a picture back until the next one is drawn, so the
+    // last one is drawn once more when everything is still.
+    clearTimeout(this.#again);
+    this.#again = setTimeout(paint, 50);
   }
 
   dispose(): void {
+    clearTimeout(this.#again);
     // Disposing gives the graphics context up on purpose, which is not a loss to report.
     this.#renderer.onDeviceLost = () => {};
     this.#renderer.domElement.remove();

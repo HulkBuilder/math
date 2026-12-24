@@ -4,7 +4,9 @@ Interactive geometry demos for kids and grown-ups, at **https://hulkbuilder.gith
 
 - **Monge's theorem**: draw any three circles, wrap each pair in straight lines, and the three crossing points always land on one line.
 - **On the dot**: a point has no size. Zoom in as far as you like and find out which numbers land on it exactly, and which only come close.
-- **Pythagoras** is next.
+- **Pythagoras' theorem**: cut two squares into five pieces and slide them into a third. They fill it every time, as long as the corner is right.
+
+[docs/MATH-MASTER-PLAN.md](docs/MATH-MASTER-PLAN.md) says what comes next.
 
 Every demo comes in three materials, and the switch sits on the drawing:
 
@@ -70,7 +72,7 @@ The project uses TypeScript 7. Astro's checker for `.astro` files only supports 
 
 ## Credits
 
-Portrait of Gaspard Monge: [Rijksmuseum, RP-P-1911-972](https://commons.wikimedia.org/wiki/File:Portret_van_de_wiskundige_Gaspard_Monge,_graaf_van_P%C3%A9luse_Le_Comte_de_Peluse,_Gaspard_Monge_(titel_op_object)_Leden_van_het_Institut_Royal_de_France_(serietitel)_Iconographie_de_l%27Institut_royal_de_France_(serietitel_,_RP-P-1911-972.jpg) (CC0). Fonts: Dela Gothic One and Atkinson Hyperlegible Next (SIL Open Font License).
+Portrait of Gaspard Monge: [Rijksmuseum, RP-P-1911-972](https://commons.wikimedia.org/wiki/File:Portret_van_de_wiskundige_Gaspard_Monge,_graaf_van_P%C3%A9luse_Le_Comte_de_Peluse,_Gaspard_Monge_(titel_op_object)_Leden_van_het_Institut_Royal_de_France_(serietitel)_Iconographie_de_l%27Institut_royal_de_France_(serietitel_,_RP-P-1911-972.jpg) (CC0). Babylonian tablet YBC 7289: [A. Urcia, Yale Peabody Museum](https://commons.wikimedia.org/wiki/File:YBC-7289-OBV-REV.jpg) (CC0), cropped and made grey. Fonts: Dela Gothic One and Atkinson Hyperlegible Next (SIL Open Font License).
 
 ## Licence
 
